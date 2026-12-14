@@ -320,5 +320,16 @@
 <script src="shop2.js"></script>
 <script src="tutorial.js"></script>
 <script src="locations.js"></script>
+<script>
+setTimeout(function () {
+    var loading = document.getElementById('loadingScreen');
+    var splash = document.getElementById('splashScreen');
+    var menu = document.getElementById('menuOverlay');
+    if (loading) loading.classList.add('hidden');
+    if (splash) splash.classList.add('hidden');
+    if (menu) { menu.classList.remove('hidden'); menu.style.display = ''; }
+    try { if (window.__game && window.__game.audioManager) window.__game.audioManager.playMenuMusic(); } catch (e) {}
+}, 2500);
+</script>
 </body>
 </html>
