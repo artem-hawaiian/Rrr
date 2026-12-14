@@ -218,6 +218,8 @@
                 splashScreen: document.getElementById('splashScreen'),
                 menuOverlay: document.getElementById('menuOverlay'),
                 startBtn: document.getElementById('startBtn'),
+                shopBtn: document.getElementById('shopBtn'),
+                shop2Btn: document.getElementById('shop2Btn'),
                 pauseBtn: document.getElementById('pauseBtn'),
                 pauseMenu: document.getElementById('pauseMenu'),
                 resumeBtn: document.getElementById('resumeBtn'),
@@ -344,6 +346,14 @@
             if (startBtn) startBtn.addEventListener('click', () => {
                 if (window.Locations) window.Locations.openMenu();
             });
+            const shopBtn = document.getElementById('shopBtn');
+            if (shopBtn) shopBtn.addEventListener('click', () => {
+                if (window.Shop) window.Shop.open();
+            });
+            const shop2Btn = document.getElementById('shop2Btn');
+            if (shop2Btn) shop2Btn.addEventListener('click', () => {
+                if (window.Shop2) window.Shop2.open();
+            });
             const exportBtn = document.getElementById('exportProgressBtn');
             if (exportBtn) exportBtn.addEventListener('click', () => {
                 if (window.Account) window.Account.exportProgress();
@@ -378,17 +388,15 @@
         createBottomBar() {
             const bar = document.createElement('div');
             bar.id = 'bottomBar';
-            bar.style.cssText = 'position:absolute;left:0;right:0;bottom:0;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:rgba(0,0,0,0.55);color:#fff;font-weight:900;font-size:16px;z-index:400;pointer-events:auto;';
+            bar.style.cssText = 'position:absolute;left:0;right:0;bottom:0;height:44px;display:flex;align-items:center;justify-content:flex-start;padding:0 12px;background:rgba(0,0,0,0.55);color:#fff;font-weight:900;font-size:16px;z-index:400;pointer-events:auto;';
             bar.innerHTML = `
                 <div style="display:flex;align-items:center;gap:8px;">
                     <img src="${IMAGES.coin}" style="width:22px;height:22px;object-fit:contain;">
                     <span id="bottomCoins">0</span>
                 </div>
-                <button id="endGameBtn" style="background:#d40000;color:#fff;border:2px solid #000;border-radius:6px;padding:6px 14px;font-weight:900;cursor:pointer;font-size:14px;">ЗАКОНЧИТЬ ИГРУ</button>
             `;
             this.gameContainer.appendChild(bar);
             this.dom.bottomCoins = document.getElementById('bottomCoins');
-            document.getElementById('endGameBtn').addEventListener('click', () => this.endGame());
         }
 
         updateBottomCoins() {
@@ -503,18 +511,17 @@
             this.audioManager.playBackground();
             this.firstSpawnDelay = 8000;
             this.spawnTimeout = setTimeout(() => this.spawnLoop(), this.firstSpawnDelay);
-            this.waveTimer = setInterval(() => {
-                this.currentWave++;
-                this.totalZombies += 4;
-            }, 45000);
+
             this.skySunTimer = setInterval(() => {
                 if (!this.gameRunning || this.isNight) return;
                 this.spawnSkySun();
             }, 8000 + Math.random() * 4000);
+
             this.dayNightTimer = setInterval(() => {
                 if (!this.gameRunning) return;
                 if (Math.random() < 0.4) this.toggleDayNight();
             }, 30000);
+
             this.gameLoop = setInterval(() => {
                 if (!this.gameRunning) return;
                 this.checkPeashooters();
@@ -523,8 +530,8 @@
                 this.checkMinas();
                 this.updateCooldowns();
             }, 100);
+
             this.intervals.push(this.gameLoop);
-            this.intervals.push(this.waveTimer);
             this.intervals.push(this.skySunTimer);
             this.intervals.push(this.dayNightTimer);
         }
@@ -534,6 +541,9 @@
             if (this.spawnedZombies < this.totalZombies) {
                 this.spawnZombie();
                 this.spawnedZombies++;
+            }
+            if (this.spawnedZombies >= this.totalZombies) {
+                return;
             }
             const base = Math.max(4000, 7000 - this.currentWave * 200);
             const delay = this.isNight ? Math.max(2500, base * 0.65) : base;
@@ -552,7 +562,6 @@
             this.gameRunning = false;
             clearTimeout(this.spawnTimeout);
             this.spawnTimeout = null;
-            if (this.waveTimer) { clearInterval(this.waveTimer); this.waveTimer = null; }
             if (this.dayNightTimer) { clearInterval(this.dayNightTimer); this.dayNightTimer = null; }
             this.intervals.forEach(id => clearInterval(id));
             this.intervals = [];
