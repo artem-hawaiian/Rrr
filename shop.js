@@ -83,6 +83,10 @@
         if (window.__game && window.__game.audioManager) {
             try { window.__game.audioManager.playMenuMusic(); } catch (e) {}
         }
+
+        if (window.Tutorial && window.Tutorial.refreshButtons) {
+            try { window.Tutorial.refreshButtons(); } catch (e) {}
+        }
     }
 
     function updateCoins() {
@@ -107,6 +111,12 @@
             say('ОТЛИЧНЫЙ ВЫБОР! ЗАБИРАЙ ГОРОХСТРЕЛ.');
             if (window.__game && window.__game.audioManager) window.__game.audioManager.playSound('buy');
             if (window.__game) window.__game.renderSeedBank();
+            if (p.id === 'peashooter') {
+                window.__isTutorialShop = false;
+                if (window.Tutorial && window.Tutorial.refreshButtons) {
+                    try { window.Tutorial.refreshButtons(); } catch (e) {}
+                }
+            }
             renderShelf();
             return;
         }
