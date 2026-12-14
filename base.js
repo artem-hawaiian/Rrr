@@ -9,17 +9,12 @@
     const IMAGES = {
         sunflower: '9870.gif',
         peashooter: 'goroxidle.gif',
-        peashooter_fallback: 'goroxidle.gif',
+        peashooter_fallback: 'https://fortport.ru',
         peashooter_shoot: 'gorox boom.gif',
         zombie: ZOMBIE_WALK_URL,
         zombie_eat: ZOMBIE_EAT_URL,
         cone_zombie: CONE_ZOMBIE_WALK_URL,
         cone_zombie_eat: CONE_ZOMBIE_EAT_URL,
-        giga_walk: '11289.gif',
-        giga_attack: '11286 (1).gif',
-        micro_walk: '11285.gif',
-        micro_eat: '11288.gif',
-        kamikaze_walk: '11284.gif',
         projectile: 'yshlepak gun.webp',
         mower: 'frisk.webp',
         sun: 'https://cdn-icons-png.flaticon.com/512/2720/2720081.png',
@@ -41,7 +36,12 @@
         mina_sleep: 'mina sleep.webp',
         mina_armed: 'mina.webp',
         explosion: 'boom123.gif',
-        coin: 'gifmoney.png'
+        loil: 'loil.png',
+        zondre_head: 'loil.png',
+        shovel: 'лопата.png',
+        brick: 'кирпич.png',
+        echpochmak: 'эчпочмак.gif',
+        echpochmak_slot: 'э.png'
     };
 
     const AUDIO_FILES = {
@@ -63,8 +63,13 @@
         click: 'click.mp3'
     };
 
-    const PLANT_COOLDOWNS = { sunflower: 7500, peashooter: 7500, egg: 30000, ushlepok: 7500, mina: 30000 };
-    const PLANT_COSTS = { sunflower: 50, peashooter: 100, egg: 400, ushlepok: 350, mina: 300 };
+    const PLANT_COOLDOWNS = {
+        sunflower: 7500,
+        peashooter: 7500,
+        egg: 30000,
+        ushlepok: 7500,
+        mina: 30000
+    };
     const CONE_HP = 380;
     const ZOMBIE_HP = 200;
     const USHLEPOK_CHEW_TIME = 40000;
@@ -79,25 +84,7 @@
     const MINA_SECOND_HIT_DELAY = 500;
     const MINA_HP = 300;
     const ALL_PLANT_TYPES = ['sunflower', 'peashooter', 'egg', 'ushlepok', 'mina'];
-    const TOTAL_ZOMBIES = 8;
-
-    window.IMAGES = IMAGES;
-    window.CONE_HP = CONE_HP;
-    window.ZOMBIE_HP = ZOMBIE_HP;
-    window.MINA_ARM_TIME = MINA_ARM_TIME;
-    window.MINA_DAMAGE = MINA_DAMAGE;
-    window.MINA_DAMAGE_SECOND = MINA_DAMAGE_SECOND;
-    window.MINA_SECOND_HIT_DELAY = MINA_SECOND_HIT_DELAY;
-    window.MINA_HP = MINA_HP;
-    window.EGG_KRUMI_CHANCE = EGG_KRUMI_CHANCE;
-    window.USHLEPOK_CHEW_TIME = USHLEPOK_CHEW_TIME;
-    window.USHLEPOK_BITE_TIME = USHLEPOK_BITE_TIME;
-    window.USHLEPOK_SHOOT_DELAY = USHLEPOK_SHOOT_DELAY;
-    window.USHLEPOK_SHOOT_DAMAGE = USHLEPOK_SHOOT_DAMAGE;
-    window.USHLEPOK_RANGE_CELLS = USHLEPOK_RANGE_CELLS;
-    window.PLANT_COSTS = PLANT_COSTS;
-    window.PLANT_COOLDOWNS = PLANT_COOLDOWNS;
-    window.TOTAL_ZOMBIES = TOTAL_ZOMBIES;
+    const TOTAL_ZOMBIES = 10;
 
     class AudioManager {
         constructor() {
@@ -123,8 +110,10 @@
         }
         toggleMusic() {
             this.musicEnabled = !this.musicEnabled;
-            if (!this.musicEnabled) { this.menuMusic.pause(); this.backgroundMusic.pause(); }
-            else {
+            if (!this.musicEnabled) {
+                this.menuMusic.pause();
+                this.backgroundMusic.pause();
+            } else {
                 const menuOverlay = document.getElementById('menuOverlay');
                 const inMenu = menuOverlay && !menuOverlay.classList.contains('hidden');
                 const shopOpen = document.getElementById('shopPage') && document.getElementById('shopPage').classList.contains('open');
@@ -137,29 +126,51 @@
             }
             return this.musicEnabled;
         }
-        toggleSound() { this.soundsEnabled = !this.soundsEnabled; return this.soundsEnabled; }
+        toggleSound() {
+            this.soundsEnabled = !this.soundsEnabled;
+            return this.soundsEnabled;
+        }
         playMenuMusic() {
             if (!this.musicEnabled) return;
             this.backgroundMusic.pause();
-            if (this.menuMusic.paused) { this.menuMusic.currentTime = 0; this.menuMusic.play().catch(() => {}); }
+            if (this.menuMusic.paused) {
+                this.menuMusic.currentTime = 0;
+                this.menuMusic.play().catch(() => {});
+            }
         }
-        stopMenuMusic() { this.menuMusic.pause(); this.menuMusic.currentTime = 0; }
+        stopMenuMusic() {
+            this.menuMusic.pause();
+            this.menuMusic.currentTime = 0;
+        }
         playBackground() {
             if (!this.musicEnabled) return;
             this.menuMusic.pause();
-            if (this.backgroundMusic.paused) { this.backgroundMusic.currentTime = 0; this.backgroundMusic.play().catch(() => {}); }
+            if (this.backgroundMusic.paused) {
+                this.backgroundMusic.currentTime = 0;
+                this.backgroundMusic.play().catch(() => {});
+            }
         }
-        stopBackground() { this.backgroundMusic.pause(); this.backgroundMusic.currentTime = 0; }
+        stopBackground() {
+            this.backgroundMusic.pause();
+            this.backgroundMusic.currentTime = 0;
+        }
         playSound(soundKey) {
             if (!this.soundsEnabled) return;
             const sound = this.sounds[soundKey];
-            if (sound) { sound.currentTime = 0; if (soundKey === 'zombie') sound.volume = 1.0; sound.play().catch(() => {}); }
+            if (sound) {
+                sound.currentTime = 0;
+                if (soundKey === 'zombie') sound.volume = 1.0;
+                sound.play().catch(() => {});
+            }
         }
         playChomp() {
             if (!this.soundsEnabled) return;
             const sounds = [this.sounds.chomp, this.sounds.chomp2];
             const randomSound = sounds[Math.floor(Math.random() * sounds.length)];
-            if (randomSound) { randomSound.currentTime = 0; randomSound.play().catch(() => {}); }
+            if (randomSound) {
+                randomSound.currentTime = 0;
+                randomSound.play().catch(() => {});
+            }
         }
     }
 
@@ -202,7 +213,6 @@
             this.currentLocationConfig = null;
             this.coins = 0;
             this.isNight = false;
-            this.dayNightTimer = null;
             this.nightOverlay = document.getElementById('nightOverlay');
             this.hawaiiOverlay = document.getElementById('hawaiiOverlay');
 
@@ -218,8 +228,6 @@
                 splashScreen: document.getElementById('splashScreen'),
                 menuOverlay: document.getElementById('menuOverlay'),
                 startBtn: document.getElementById('startBtn'),
-                shopBtn: document.getElementById('shopBtn'),
-                shop2Btn: document.getElementById('shop2Btn'),
                 pauseBtn: document.getElementById('pauseBtn'),
                 pauseMenu: document.getElementById('pauseMenu'),
                 resumeBtn: document.getElementById('resumeBtn'),
@@ -268,7 +276,6 @@
             const loadingEl = document.getElementById('loadingScreen');
             const splashEl = document.getElementById('splashScreen');
             const menuEl = document.getElementById('menuOverlay');
-
             const hideLoadingAndShowMenu = () => {
                 try { if (loadingEl) loadingEl.classList.add('hidden'); } catch (e) {}
                 try { if (splashEl) splashEl.classList.remove('hidden'); } catch (e) {}
@@ -280,7 +287,6 @@
                     try { if (this.audioManager) this.audioManager.playMenuMusic(); } catch (e) {}
                 }, 1200);
             };
-
             try {
                 const progressEl = this.dom && this.dom.loadingProgress;
                 const barFill = this.dom && this.dom.loadingBarFill;
@@ -291,7 +297,6 @@
                 if (barZombie) barZombie.style.left = '100%';
                 if (fileEl) fileEl.textContent = 'Готово';
             } catch (e) {}
-
             setTimeout(hideLoadingAndShowMenu, 1500);
         }
 
@@ -353,19 +358,6 @@
             const shop2Btn = document.getElementById('shop2Btn');
             if (shop2Btn) shop2Btn.addEventListener('click', () => {
                 if (window.Shop2) window.Shop2.open();
-            });
-            const exportBtn = document.getElementById('exportProgressBtn');
-            if (exportBtn) exportBtn.addEventListener('click', () => {
-                if (window.Account) window.Account.exportProgress();
-            });
-            const importInput = document.getElementById('importProgressInput');
-            if (importInput) importInput.addEventListener('change', async (e) => {
-                const file = e.target.files && e.target.files[0];
-                if (file && window.Account) {
-                    try { await window.Account.importProgress(file); alert('Прогресс загружен!'); location.reload(); }
-                    catch (err) { alert('Ошибка загрузки прогресса'); }
-                }
-                e.target.value = '';
             });
 
             if (this.dom.pauseBtn) this.dom.pauseBtn.addEventListener('click', () => this.togglePause());
@@ -496,7 +488,7 @@
             this.zoneZombies = config.zombies || ['normal', 'cone'];
             this.spawnedZombies = 0;
             this.killedZombies = 0;
-            this.currentWave = 1;
+            this.currentRound = 1;
             if (config.location && config.location.overlay === 'hawaii' && this.hawaiiOverlay) {
                 this.hawaiiOverlay.classList.add('active');
             } else if (this.hawaiiOverlay) {
@@ -505,23 +497,28 @@
             this.startGame();
         }
 
+        setZoneZombies(list) {
+            this.zoneZombies = list || ['normal', 'cone'];
+        }
+
         startGame() {
             this.gameRunning = true;
             this.isPaused = false;
             this.audioManager.playBackground();
             this.firstSpawnDelay = 8000;
             this.spawnTimeout = setTimeout(() => this.spawnLoop(), this.firstSpawnDelay);
-
+            this.waveTimer = setInterval(() => {
+                this.currentWave++;
+                this.totalZombies += 4;
+            }, 45000);
             this.skySunTimer = setInterval(() => {
                 if (!this.gameRunning || this.isNight) return;
                 this.spawnSkySun();
             }, 8000 + Math.random() * 4000);
-
             this.dayNightTimer = setInterval(() => {
                 if (!this.gameRunning) return;
                 if (Math.random() < 0.4) this.toggleDayNight();
             }, 30000);
-
             this.gameLoop = setInterval(() => {
                 if (!this.gameRunning) return;
                 this.checkPeashooters();
@@ -530,8 +527,8 @@
                 this.checkMinas();
                 this.updateCooldowns();
             }, 100);
-
             this.intervals.push(this.gameLoop);
+            this.intervals.push(this.waveTimer);
             this.intervals.push(this.skySunTimer);
             this.intervals.push(this.dayNightTimer);
         }
@@ -541,9 +538,6 @@
             if (this.spawnedZombies < this.totalZombies) {
                 this.spawnZombie();
                 this.spawnedZombies++;
-            }
-            if (this.spawnedZombies >= this.totalZombies) {
-                return;
             }
             const base = Math.max(4000, 7000 - this.currentWave * 200);
             const delay = this.isNight ? Math.max(2500, base * 0.65) : base;
@@ -562,6 +556,7 @@
             this.gameRunning = false;
             clearTimeout(this.spawnTimeout);
             this.spawnTimeout = null;
+            if (this.waveTimer) { clearInterval(this.waveTimer); this.waveTimer = null; }
             if (this.dayNightTimer) { clearInterval(this.dayNightTimer); this.dayNightTimer = null; }
             this.intervals.forEach(id => clearInterval(id));
             this.intervals = [];
@@ -603,6 +598,28 @@
 
     window.AudioManager = AudioManager;
     window.Game = Game;
-
-    window.__game = new Game();
+    window.IMAGES = IMAGES;
+    window.AUDIO_FILES = AUDIO_FILES;
+    window.PLANT_COOLDOWNS = PLANT_COOLDOWNS;
+    window.CONE_HP = CONE_HP;
+    window.ZOMBIE_HP = ZOMBIE_HP;
+    window.USHLEPOK_CHEW_TIME = USHLEPOK_CHEW_TIME;
+    window.USHLEPOK_BITE_TIME = USHLEPOK_BITE_TIME;
+    window.USHLEPOK_SHOOT_DELAY = USHLEPOK_SHOOT_DELAY;
+    window.USHLEPOK_SHOOT_DAMAGE = USHLEPOK_SHOOT_DAMAGE;
+    window.USHLEPOK_RANGE_CELLS = USHLEPOK_RANGE_CELLS;
+    window.EGG_KRUMI_CHANCE = EGG_KRUMI_CHANCE;
+    window.MINA_ARM_TIME = MINA_ARM_TIME;
+    window.MINA_DAMAGE = MINA_DAMAGE;
+    window.MINA_HP = MINA_HP;
+    window.MINA_DAMAGE_SECOND = MINA_DAMAGE_SECOND;
+    window.MINA_SECOND_HIT_DELAY = MINA_SECOND_HIT_DELAY;
+    window.ALL_PLANT_TYPES = ALL_PLANT_TYPES;
+    window.addEventListener('load', () => {
+        window.__game = new window.Game();
+        setTimeout(() => { if (window.__game) window.__game.adjustScale(); }, 100);
+        window.addEventListener('orientationchange', () => {
+            setTimeout(() => { if (window.__game) window.__game.adjustScale(); }, 300);
+        });
+    });
 })();
