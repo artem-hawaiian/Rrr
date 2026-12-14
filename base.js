@@ -263,101 +263,44 @@
         }
 
         preloadAssets() {
-            const urls = [
-                ...Object.values(IMAGES).filter(u => !u.startsWith('http')),
-                ...Object.values(AUDIO_FILES),
-                'menu.mp3', 'yes.png', 'no.png', 'ддщ.webp', 'играть.png', 'фон1.png', 'three.png',
-                'sunbank.webp', 'goroxbank.webp', 'egg.webp', 'ushlepokbank.webp', 'mina.webp',
-                'mina sleep.webp', 'boom123.gif', 'boom.mp3', 'hype.webm', 'gifmoney.png',
-                'shop1 button.png', '10317.gif', 'shop2.mp3', 'gameover.mp3', 'screen.png',
-                'г.png', 'п.png', 'у.png', 'я.png', 'м.png', 'loil.png', 'exit.png',
-                'пауза.png', 'фонменю.png', 'нетнет.png', 'дада.png', 'сброс.png',
-                'э.png', 'эчпочмак.gif', 'damage up.png', 'heath up.png', 'cooldown up.png',
-                'amamam up.png', 'boom up.png', 'лопата.png', 'кирпич.png', 'shop2 button.png', '3shop.mp3',
-                'tutorial.gif', 'hawaii.gif', 'Lolk.gif'
-            ];
-            const unique = [...new Set(urls)];
-            const total = unique.length;
-            const progressEl = this.dom.loadingProgress;
-            const barFill = this.dom.loadingBarFill;
-            const barZombie = this.dom.loadingZombie;
-            const fileEl = this.dom.loadingFile;
+            const loadingEl = document.getElementById('loadingScreen');
+            const splashEl = document.getElementById('splashScreen');
+            const menuEl = document.getElementById('menuOverlay');
 
-            let completed = false;
-            let doneCount = 0;
-
-            const updateUI = (name) => {
-                const pct = total ? (doneCount / total) * 100 : 100;
-                if (progressEl) progressEl.textContent = `${doneCount} / ${total} (${pct.toFixed(0)}%)`;
-                if (barFill) barFill.style.width = pct + '%';
-                if (barZombie) barZombie.style.left = pct + '%';
-                if (fileEl && name) fileEl.textContent = name;
-            };
-
-            const finish = () => {
-                if (completed) return;
-                completed = true;
-                doneCount = total;
-                updateUI('Готово');
+            const hideLoadingAndShowMenu = () => {
+                try { if (loadingEl) loadingEl.classList.add('hidden'); } catch (e) {}
+                try { if (splashEl) splashEl.classList.remove('hidden'); } catch (e) {}
                 setTimeout(() => {
-                    if (this.dom.loadingScreen) this.dom.loadingScreen.classList.add('hidden');
-                    this.setupSplashAndMenu();
-                }, 600);
+                    try { if (splashEl) splashEl.classList.add('hidden'); } catch (e) {}
+                    try {
+                        if (menuEl) { menuEl.classList.remove('hidden'); menuEl.style.display = ''; }
+                    } catch (e) {}
+                    try { if (this.audioManager) this.audioManager.playMenuMusic(); } catch (e) {}
+                }, 1200);
             };
 
-            if (total === 0) { finish(); return; }
+            try {
+                const progressEl = this.dom && this.dom.loadingProgress;
+                const barFill = this.dom && this.dom.loadingBarFill;
+                const barZombie = this.dom && this.dom.loadingZombie;
+                const fileEl = this.dom && this.dom.loadingFile;
+                if (progressEl) progressEl.textContent = 'Загрузка…';
+                if (barFill) barFill.style.width = '100%';
+                if (barZombie) barZombie.style.left = '100%';
+                if (fileEl) fileEl.textContent = 'Готово';
+            } catch (e) {}
 
-            const markDone = (entry, url) => {
-                if (entry.done) return;
-                entry.done = true;
-                doneCount++;
-                updateUI(url);
-                if (doneCount >= total) finish();
-            };
-
-            unique.forEach(url => {
-                const entry = { done: false };
-                const isAudio = /\.(mp3|wav|ogg)$/i.test(url);
-                const isVideo = /\.(webm|mp4)$/i.test(url);
-                const isImg = /\.(png|jpg|jpeg|webp|gif)$/i.test(url);
-                const perFileTimeout = setTimeout(() => markDone(entry, url), 3000);
-                const onDone = () => { clearTimeout(perFileTimeout); markDone(entry, url); };
-
-                if (isAudio) {
-                    const el = new Audio();
-                    el.preload = 'auto';
-                    el.addEventListener('canplaythrough', onDone, { once: true });
-                    el.addEventListener('error', onDone, { once: true });
-                    el.src = url;
-                    el.load();
-                } else if (isVideo) {
-                    const el = document.createElement('video');
-                    el.preload = 'auto';
-                    el.addEventListener('loadeddata', onDone, { once: true });
-                    el.addEventListener('error', onDone, { once: true });
-                    el.src = url;
-                    el.load();
-                } else if (isImg) {
-                    const el = new Image();
-                    el.addEventListener('load', onDone, { once: true });
-                    el.addEventListener('error', onDone, { once: true });
-                    el.src = url;
-                } else {
-                    onDone();
-                }
-            });
-
-            setTimeout(() => { if (!completed) finish(); }, 8000);
+            setTimeout(hideLoadingAndShowMenu, 1500);
         }
 
         setupSplashAndMenu() {
-            const splash = this.dom.splashScreen;
+            const splash = document.getElementById('splashScreen');
+            const menu = document.getElementById('menuOverlay');
             if (splash) splash.classList.remove('hidden');
             setTimeout(() => {
                 if (splash) splash.classList.add('hidden');
-                const menu = this.dom.menuOverlay;
                 if (menu) { menu.classList.remove('hidden'); menu.style.display = ''; }
-                this.audioManager.playMenuMusic();
+                try { if (this.audioManager) this.audioManager.playMenuMusic(); } catch (e) {}
             }, 1200);
         }
 
@@ -651,4 +594,6 @@
 
     window.AudioManager = AudioManager;
     window.Game = Game;
+
+    window.__game = new Game();
 })();
