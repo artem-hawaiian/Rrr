@@ -312,39 +312,42 @@
         }
 
         init() {
-            this.dom.lawn.innerHTML = '';
-            this.plants = [];
-            for (let r = 0; r < this.rows; r++) {
-                const rowEl = document.createElement('div');
-                rowEl.className = 'row';
-                rowEl.dataset.row = r;
-                const rowArr = [];
-                for (let c = 0; c < this.cols; c++) {
-                    const cell = document.createElement('div');
-                    cell.className = 'cell';
-                    cell.dataset.row = r;
-                    cell.dataset.col = c;
-                    cell.style.backgroundImage = `url(${(r + c) % 2 === 0 ? IMAGES.grass1 : IMAGES.grass2})`;
-                    cell.addEventListener('click', () => this.onCellClick(r, c));
-                    rowEl.appendChild(cell);
-                    rowArr.push(null);
+            if (this.dom.lawn) {
+                this.dom.lawn.innerHTML = '';
+                this.plants = [];
+                for (let r = 0; r < this.rows; r++) {
+                    const rowEl = document.createElement('div');
+                    rowEl.className = 'row';
+                    rowEl.dataset.row = r;
+                    const rowArr = [];
+                    for (let c = 0; c < this.cols; c++) {
+                        const cell = document.createElement('div');
+                        cell.className = 'cell';
+                        cell.dataset.row = r;
+                        cell.dataset.col = c;
+                        cell.style.backgroundImage = `url(${(r + c) % 2 === 0 ? IMAGES.grass1 : IMAGES.grass2})`;
+                        cell.addEventListener('click', () => this.onCellClick(r, c));
+                        rowEl.appendChild(cell);
+                        rowArr.push(null);
+                    }
+                    this.plants.push(rowArr);
+                    this.dom.lawn.appendChild(rowEl);
                 }
-                this.plants.push(rowArr);
-                this.dom.lawn.appendChild(rowEl);
-            }
-            this.mowers = [];
-            for (let r = 0; r < this.rows; r++) {
-                const rowEl = document.querySelector(`.row[data-row="${r}"]`);
-                const mower = document.createElement('img');
-                mower.src = IMAGES.mower;
-                mower.className = 'mower';
-                mower.style.left = '-15px';
-                mower.style.bottom = '5px';
-                rowEl.appendChild(mower);
-                this.mowers.push({ row: r, element: mower, active: false, used: false });
+                this.mowers = [];
+                for (let r = 0; r < this.rows; r++) {
+                    const rowEl = document.querySelector(`.row[data-row="${r}"]`);
+                    if (!rowEl) continue;
+                    const mower = document.createElement('img');
+                    mower.src = IMAGES.mower;
+                    mower.className = 'mower';
+                    mower.style.left = '-15px';
+                    mower.style.bottom = '5px';
+                    rowEl.appendChild(mower);
+                    this.mowers.push({ row: r, element: mower, active: false, used: false });
+                }
             }
             this.renderSeedBank();
-            this.dom.sunCount.textContent = this.sunCount;
+            if (this.dom.sunCount) this.dom.sunCount.textContent = this.sunCount;
             this.createBottomBar();
 
             const startBtn = document.getElementById('startBtn');
@@ -387,7 +390,7 @@
                     <span id="bottomCoins">0</span>
                 </div>
             `;
-            this.gameContainer.appendChild(bar);
+            if (this.gameContainer) this.gameContainer.appendChild(bar);
             this.dom.bottomCoins = document.getElementById('bottomCoins');
         }
 
@@ -513,7 +516,7 @@
             }, 45000);
             this.skySunTimer = setInterval(() => {
                 if (!this.gameRunning || this.isNight) return;
-                this.spawnSkySun();
+                if (this.spawnSkySun) this.spawnSkySun();
             }, 8000 + Math.random() * 4000);
             this.dayNightTimer = setInterval(() => {
                 if (!this.gameRunning) return;
@@ -615,11 +618,17 @@
     window.MINA_DAMAGE_SECOND = MINA_DAMAGE_SECOND;
     window.MINA_SECOND_HIT_DELAY = MINA_SECOND_HIT_DELAY;
     window.ALL_PLANT_TYPES = ALL_PLANT_TYPES;
-    window.addEventListener('load', () => {
+    try {
         window.__game = new window.Game();
         setTimeout(() => { if (window.__game) window.__game.adjustScale(); }, 100);
         window.addEventListener('orientationchange', () => {
             setTimeout(() => { if (window.__game) window.__game.adjustScale(); }, 300);
         });
-    });
+    } catch (e) {
+        console.error('Game init error:', e);
+        const loading = document.getElementById('loadingScreen');
+        const menu = document.getElementById('menuOverlay');
+        if (loading) loading.classList.add('hidden');
+        if (menu) { menu.classList.remove('hidden'); menu.style.display = ''; }
+    }
 })();
