@@ -9,9 +9,9 @@
     const ZOMBIE_TYPES = {
         normal:   { img: IMAGES.zombie,        eat: IMAGES.zombie_eat,        hp: ZOMBIE_HP, speed: 0.67, dmg: 25,  scale: 1,   coinMin: 1, coinMax: 3, coinChance: 0.12 },
         cone:     { img: IMAGES.cone_zombie,   eat: IMAGES.cone_zombie_eat,   hp: CONE_HP,   speed: 0.67, dmg: 25,  scale: 1,   coinMin: 1, coinMax: 3, coinChance: 0.15 },
-        giga:     { img: IMAGES.giga_walk,     eat: IMAGES.giga_attack,       hp: 3000,      speed: 0.55, dmg: 1000, scale: 1.4, coinMin: 1, coinMax: 3, coinChance: 0.35 },
-        micro:    { img: IMAGES.micro_walk,    eat: IMAGES.micro_eat,         hp: 60,        speed: 1.15, dmg: 15,  scale: 0.5, coinMin: 1, coinMax: 3, coinChance: 0.08 },
-        kamikaze: { img: IMAGES.kamikaze_walk, eat: IMAGES.kamikaze_walk,     hp: 500,       speed: 0.45, dmg: 50,  scale: 1,   coinMin: 1, coinMax: 3, coinChance: 0.10, kamikaze: true }
+        giga:     { img: '11289.gif',           eat: '11286 (1).gif',          hp: 3000,      speed: 0.55, dmg: 1000, scale: 1.4, coinMin: 1, coinMax: 3, coinChance: 0.35 },
+        micro:    { img: '11285.gif',           eat: '11288.gif',              hp: 60,        speed: 1.15, dmg: 15,  scale: 0.5, coinMin: 1, coinMax: 3, coinChance: 0.08 },
+        kamikaze: { img: '11284.gif',           eat: '11284.gif',              hp: 500,       speed: 0.45, dmg: 50,  scale: 1,   coinMin: 1, coinMax: 3, coinChance: 0.10, kamikaze: true }
     };
 
     window.ZOMBIE_TYPES = ZOMBIE_TYPES;
@@ -52,10 +52,17 @@
             speed: t.speed * 0.6, eating: false, damageInterval: null, eatingPlantCol: -1,
             hasEntered: false, dmg: t.dmg,
             coinMin: t.coinMin, coinMax: t.coinMax, coinChance: t.coinChance,
-            kamikaze: !!t.kamikaze, scale: t.scale, width: zw, height: zh
+            kamikaze: !!t.kamikaze, scale: t.scale, width: zw, height: zh,
+            hasCone: typeKey === 'cone'
         };
         this.zombies.push(zObj);
         this.moveZombie(zObj);
+    };
+
+    Game.prototype.onConeDestroyed = function (zombie) {
+        zombie.hasCone = false;
+        const baseSrc = zombie.eating ? IMAGES.zombie_eat : IMAGES.zombie;
+        zombie.element.src = baseSrc;
     };
 
     Game.prototype.moveZombie = function (zombie) {
@@ -208,14 +215,12 @@
 
     Game.prototype.damageZombie = function (zombie, amount) {
         if (!zombie.alive) return;
-        if (zombie.type === 'cone') {
+        if (zombie.hasCone) {
             zombie.hp -= amount;
             if (zombie.hp <= ZOMBIE_HP) {
-                zombie.type = 'normal';
+                zombie.hasCone = false;
                 zombie.hp = ZOMBIE_HP;
-                const t = ZOMBIE_TYPES.normal;
-                zombie.element.src = t.img;
-                zombie.maxHp = t.hp;
+                this.onConeDestroyed(zombie);
             }
         } else {
             zombie.hp -= amount;
@@ -223,7 +228,7 @@
         if (zombie.hp <= 0) {
             zombie.alive = false;
             if (zombie.damageInterval) clearInterval(zombie.damageInterval);
-            if (zombie.element.parentNode) zombie.element.remove();
+            zombie.element.remove();
             const idx = this.zombies.indexOf(zombie);
             if (idx > -1) this.zombies.splice(idx, 1);
             this.onZombieKilled(zombie);
@@ -236,23 +241,13 @@
         const chance = zombie.coinChance || 0.1;
         if (Math.random() < chance) {
             const amount = Math.floor(Math.random() * (zombie.coinMax - zombie.coinMin + 1)) + zombie.coinMin;
-            this.coins += amount;
-            this.updateBottomCoins();
+            this.coins = (this.coins || 0) + amount;
+            if (this.updateBottomCoins) this.updateBottomCoins();
             this.audioManager.playSound('coin');
         }
-        this.updateProgressBar();
+        if (this.updateProgressBar) this.updateProgressBar();
         if (this.gameRunning && this.killedZombies >= this.totalZombies && this.spawnedZombies >= this.totalZombies) {
             this.endGame();
-        }
-    };
-
-    Game.prototype.updateProgressBar = function () {
-        if (this.dom.progressContainer) {
-            this.dom.progressContainer.style.display = 'block';
-            const total = Math.max(1, this.totalZombies);
-            const progress = Math.min(1, this.killedZombies / total);
-            this.dom.progressBar.style.width = (progress * 100) + '%';
-            this.dom.progressHead.style.right = (progress * 100) + '%';
         }
     };
 
