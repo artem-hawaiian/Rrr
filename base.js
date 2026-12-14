@@ -282,66 +282,72 @@
             const barFill = this.dom.loadingBarFill;
             const barZombie = this.dom.loadingZombie;
             const fileEl = this.dom.loadingFile;
-            const perFile = unique.map(url => ({ url, pct: 0, done: false }));
+
             let completed = false;
-            const computeOverall = () => {
-                const sum = perFile.reduce((acc, f) => acc + (f.done ? 100 : f.pct), 0);
-                return total ? sum / total : 100;
+            let doneCount = 0;
+
+            const updateUI = (name) => {
+                const pct = total ? (doneCount / total) * 100 : 100;
+                if (progressEl) progressEl.textContent = `${doneCount} / ${total} (${pct.toFixed(0)}%)`;
+                if (barFill) barFill.style.width = pct + '%';
+                if (barZombie) barZombie.style.left = pct + '%';
+                if (fileEl && name) fileEl.textContent = name;
             };
-            const render = (currentName, currentPct) => {
-                const overall = computeOverall();
-                const doneCount = perFile.filter(f => f.done).length;
-                progressEl.textContent = `${doneCount} / ${total}  (${overall.toFixed(0)}%)`;
-                barFill.style.width = overall + '%';
-                barZombie.style.left = overall + '%';
-                if (currentName) fileEl.textContent = `${currentName} — ${Math.min(100, currentPct).toFixed(0)}%`;
-            };
-            render();
+
             const finish = () => {
                 if (completed) return;
                 completed = true;
-                perFile.forEach(f => { f.done = true; f.pct = 100; });
-                render('Готово', 100);
+                doneCount = total;
+                updateUI('Готово');
                 setTimeout(() => {
-                    this.dom.loadingScreen.classList.add('hidden');
+                    if (this.dom.loadingScreen) this.dom.loadingScreen.classList.add('hidden');
                     this.setupSplashAndMenu();
-                }, 1200);
+                }, 600);
             };
+
             if (total === 0) { finish(); return; }
-            const checkDone = () => { if (perFile.every(f => f.done)) finish(); };
-            perFile.forEach(entry => {
-                const url = entry.url;
+
+            const markDone = (entry, url) => {
+                if (entry.done) return;
+                entry.done = true;
+                doneCount++;
+                updateUI(url);
+                if (doneCount >= total) finish();
+            };
+
+            unique.forEach(url => {
+                const entry = { done: false };
                 const isAudio = /\.(mp3|wav|ogg)$/i.test(url);
                 const isVideo = /\.(webm|mp4)$/i.test(url);
                 const isImg = /\.(png|jpg|jpeg|webp|gif)$/i.test(url);
-                const onProgress = (loaded, totalBytes) => {
-                    if (entry.done) return;
-                    entry.pct = totalBytes > 0 ? Math.min(99, (loaded / totalBytes) * 100) : Math.min(99, entry.pct + 1);
-                    render(url, entry.pct);
-                };
-                const onLoad = () => { if (entry.done) return; entry.done = true; entry.pct = 100; render(url, 100); checkDone(); };
-                const onError = () => { if (entry.done) return; entry.done = true; entry.pct = 100; render(url, 100); checkDone(); };
+                const perFileTimeout = setTimeout(() => markDone(entry, url), 3000);
+                const onDone = () => { clearTimeout(perFileTimeout); markDone(entry, url); };
+
                 if (isAudio) {
                     const el = new Audio();
-                    el.addEventListener('progress', () => { if (el.buffered.length && el.duration) onProgress(el.buffered.end(el.buffered.length - 1), el.duration); });
-                    el.addEventListener('canplaythrough', onLoad, { once: true });
-                    el.addEventListener('error', onError, { once: true });
-                    el.addEventListener('stalled', onError, { once: true });
-                    el.src = url; el.load();
+                    el.preload = 'auto';
+                    el.addEventListener('canplaythrough', onDone, { once: true });
+                    el.addEventListener('error', onDone, { once: true });
+                    el.src = url;
+                    el.load();
                 } else if (isVideo) {
                     const el = document.createElement('video');
-                    el.addEventListener('progress', () => { if (el.buffered.length && el.duration) onProgress(el.buffered.end(el.buffered.length - 1), el.duration); });
-                    el.addEventListener('loadeddata', onLoad, { once: true });
-                    el.addEventListener('error', onError, { once: true });
-                    el.src = url; el.load();
+                    el.preload = 'auto';
+                    el.addEventListener('loadeddata', onDone, { once: true });
+                    el.addEventListener('error', onDone, { once: true });
+                    el.src = url;
+                    el.load();
                 } else if (isImg) {
                     const el = new Image();
-                    el.addEventListener('load', onLoad, { once: true });
-                    el.addEventListener('error', onError, { once: true });
+                    el.addEventListener('load', onDone, { once: true });
+                    el.addEventListener('error', onDone, { once: true });
                     el.src = url;
-                } else { onLoad(); }
+                } else {
+                    onDone();
+                }
             });
-            setTimeout(() => { if (!completed) finish(); }, 15000);
+
+            setTimeout(() => { if (!completed) finish(); }, 8000);
         }
 
         setupSplashAndMenu() {
@@ -409,32 +415,19 @@
                 e.target.value = '';
             });
 
-            if (this.dom.pauseBtn) {
-                this.dom.pauseBtn.addEventListener('click', () => this.togglePause());
-            }
-            if (this.dom.resumeBtn) {
-                this.dom.resumeBtn.addEventListener('click', () => this.togglePause());
-            }
-            if (this.dom.musicToggleBtn) {
-                this.dom.musicToggleBtn.addEventListener('click', () => {
-                    const enabled = this.audioManager.toggleMusic();
-                    this.dom.musicToggleImg.src = enabled ? 'дада.png' : 'нетнет.png';
-                });
-            }
-            if (this.dom.soundToggleBtn) {
-                this.dom.soundToggleBtn.addEventListener('click', () => {
-                    const enabled = this.audioManager.toggleSound();
-                    this.dom.soundToggleImg.src = enabled ? 'дада.png' : 'нетнет.png';
-                });
-            }
-            if (this.dom.resetProgressBtnPause) {
-                this.dom.resetProgressBtnPause.addEventListener('click', () => {
-                    if (confirm('Сбросить весь прогресс?')) {
-                        localStorage.removeItem('pvm_account_v1');
-                        location.reload();
-                    }
-                });
-            }
+            if (this.dom.pauseBtn) this.dom.pauseBtn.addEventListener('click', () => this.togglePause());
+            if (this.dom.resumeBtn) this.dom.resumeBtn.addEventListener('click', () => this.togglePause());
+            if (this.dom.musicToggleBtn) this.dom.musicToggleBtn.addEventListener('click', () => {
+                const enabled = this.audioManager.toggleMusic();
+                this.dom.musicToggleImg.src = enabled ? 'дада.png' : 'нетнет.png';
+            });
+            if (this.dom.soundToggleBtn) this.dom.soundToggleBtn.addEventListener('click', () => {
+                const enabled = this.audioManager.toggleSound();
+                this.dom.soundToggleImg.src = enabled ? 'дада.png' : 'нетнет.png';
+            });
+            if (this.dom.resetProgressBtnPause) this.dom.resetProgressBtnPause.addEventListener('click', () => {
+                if (confirm('Сбросить весь прогресс?')) { localStorage.removeItem('pvm_account_v1'); location.reload(); }
+            });
             if (this.dom.zoomIn) this.dom.zoomIn.addEventListener('click', () => { this._zoom = Math.min(2, this._zoom + 0.1); this.adjustScale(); });
             if (this.dom.zoomOut) this.dom.zoomOut.addEventListener('click', () => { this._zoom = Math.max(0.5, this._zoom - 0.1); this.adjustScale(); });
         }
