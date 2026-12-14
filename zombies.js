@@ -122,7 +122,7 @@
                 this.audioManager.playChomp();
                 plant.hp -= zombie.dmg;
                 if (plant.type === 'egg') {
-                    this.updateEggPhase(plant);
+                    this.updateEggPhase(plant, zombie.row, plantCol);
                     this.spawnParticle(zombie.row, plantCol);
                 } else {
                     this.flashElement(plant.element, 'flash-white', 300);
@@ -141,7 +141,7 @@
                 }
                 if (plant.hp <= 0) {
                     if (plant.type === 'egg') {
-                        this.updateEggPhase(plant);
+                        this.updateEggPhase(plant, zombie.row, plantCol);
                         setTimeout(() => {
                             if (plant.element.parentNode) plant.element.remove();
                             this.plants[zombie.row][plantCol] = null;
@@ -208,7 +208,18 @@
 
     Game.prototype.damageZombie = function (zombie, amount) {
         if (!zombie.alive) return;
-        zombie.hp -= amount;
+        if (zombie.type === 'cone') {
+            zombie.hp -= amount;
+            if (zombie.hp <= ZOMBIE_HP) {
+                zombie.type = 'normal';
+                zombie.hp = ZOMBIE_HP;
+                const t = ZOMBIE_TYPES.normal;
+                zombie.element.src = t.img;
+                zombie.maxHp = t.hp;
+            }
+        } else {
+            zombie.hp -= amount;
+        }
         if (zombie.hp <= 0) {
             zombie.alive = false;
             if (zombie.damageInterval) clearInterval(zombie.damageInterval);
@@ -221,6 +232,7 @@
 
     Game.prototype.onZombieKilled = function (zombie) {
         this.killedZombies++;
+        if (window.Tickets) window.Tickets.onZombieKilled(zombie.row, zombie.x);
         const chance = zombie.coinChance || 0.1;
         if (Math.random() < chance) {
             const amount = Math.floor(Math.random() * (zombie.coinMax - zombie.coinMin + 1)) + zombie.coinMin;
@@ -228,15 +240,19 @@
             this.updateBottomCoins();
             this.audioManager.playSound('coin');
         }
+        this.updateProgressBar();
+        if (this.gameRunning && this.killedZombies >= this.totalZombies && this.spawnedZombies >= this.totalZombies) {
+            this.endGame();
+        }
+    };
+
+    Game.prototype.updateProgressBar = function () {
         if (this.dom.progressContainer) {
             this.dom.progressContainer.style.display = 'block';
             const total = Math.max(1, this.totalZombies);
             const progress = Math.min(1, this.killedZombies / total);
             this.dom.progressBar.style.width = (progress * 100) + '%';
             this.dom.progressHead.style.right = (progress * 100) + '%';
-        }
-        if (this.gameRunning && this.killedZombies >= this.totalZombies && this.spawnedZombies >= this.totalZombies) {
-            this.endGame();
         }
     };
 
