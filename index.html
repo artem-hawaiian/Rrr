@@ -108,7 +108,70 @@
         .tutorial-speech-next { align-self: flex-end; margin-top: 15px; padding: 8px 20px; background: #fff; border: 3px solid #66c4ce; border-radius: 8px; color: #2a2e3d; font-size: 16px; font-weight: bold; cursor: pointer; }
         .tutorial-speech-text { padding-right: 20px; margin-bottom: 10px; }
 
-        #locationMenu { position: absolute; inset: 0; z-index: 4600; background: #0a0a0a; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; overflow-y: auto; }
+        .account-widget { position: absolute; top: 16px; left: 16px; z-index: 1200; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; pointer-events: auto; }
+        .account-avatar-wrap { position: relative; }
+        .account-avatar { width: 64px; height: 64px; object-fit: cover; border: 3px solid #000; background: #222; display: block; }
+        .account-avatar-edit { position: absolute; right: -4px; bottom: -4px; width: 20px; height: 20px; background: #fff; color: #000; font-size: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; border: 2px solid #000; font-weight: 900; }
+        .account-nick { max-width: 120px; color: #fff; font-weight: 700; font-size: 13px; text-align: left; background: none; padding: 0; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-bottom: 1px dashed rgba(255,255,255,0.5); }
+        .account-coins { display: flex; align-items: center; gap: 4px; color: #fff; font-weight: 700; font-size: 13px; }
+        .account-coins img { width: 16px; height: 16px; object-fit: contain; }
+
+        .shop-page { position: absolute; inset: 0; z-index: 3500; display: none; flex-direction: column; background: #ffffff; }
+        .shop-page.open { display: flex; }
+        .shop-page-bg { position: absolute; inset: 0; background: #ffffff; z-index: 0; }
+        .shop-page-header { position: relative; z-index: 10; display: flex; align-items: center; justify-content: flex-start; padding: 10px 16px; background: #ffffff; border-bottom: 3px solid #0d1528; }
+        .shop-page-back { background: transparent; border: none; padding: 0; cursor: pointer; display: block; z-index: 10; pointer-events: auto; }
+        .shop-page-back img { height: 40px; width: auto; display: block; }
+        .shop-page-coins { display: flex; align-items: center; gap: 6px; color: #0d1528; font-weight: 900; font-size: 18px; margin-left: 20px; }
+        .shop-page-coins img { width: 24px; height: 24px; object-fit: contain; }
+        .shop-page-body { position: relative; z-index: 2; flex: 1; padding: 16px; overflow: hidden; }
+        .shop-bank { position: absolute; top: 16px; left: 16px; bottom: 16px; right: 540px; padding: 16px; overflow-y: auto; }
+        .shop-grid { display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); gap: 24px; width: 100%; height: 100%; justify-items: center; align-items: center; }
+        .shop-slot { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; background: transparent; border: none; cursor: pointer; width: 100%; max-width: 320px; height: 100%; max-height: 400px; }
+        .shop-slot:nth-child(1) { transform: rotate(-2.5deg); }
+        .shop-slot:nth-child(2) { transform: rotate(1.5deg); }
+        .shop-slot:nth-child(3) { transform: rotate(2.8deg); }
+        .shop-slot:nth-child(4) { transform: rotate(-1.2deg); }
+        .shop-slot:hover { filter: brightness(1.06); }
+        .shop-slot.bought { filter: grayscale(0.6); opacity: 0.85; }
+        .shop-slot.cant { filter: brightness(0.85); }
+        .shop-slot-name { display: none; }
+        .shop-slot-img { width: 100%; height: 100%; max-height: 280px; aspect-ratio: 3 / 4; object-fit: contain; display: block; pointer-events: none; }
+        .shop-slot-sold { position: absolute; top: 40%; left: 0; right: 0; text-align: center; color: #d40000; font-weight: 900; font-size: 18px; text-shadow: 0 2px 2px #fff; transform: rotate(-12deg); pointer-events: none; z-index: 3; }
+        .shop-slot-tag { height: 26px; display: flex; justify-content: center; align-items: center; gap: 4px; font-size: 15px; font-weight: 900; color: #21150b; text-shadow: 0 1px #fff; flex-shrink: 0; background: #eee4c3; border: 2px solid #301a0c; border-radius: 6px; margin-top: 4px; }
+        .shop-slot-tag img { width: 18px; height: 18px; }
+        .shop-detail-buy { height: 32px; font-weight: 900; font-size: 13px; background: #8cd44a; border: 2px solid #301a0c; border-radius: 6px; cursor: pointer; flex-shrink: 0; margin-top: 4px; }
+        .shop-detail-buy:disabled { background: #999; cursor: not-allowed; }
+        .shop-zheka-col { position: absolute; right: 0; bottom: 0; z-index: 3; width: 600px; height: 720px; max-width: 50vw; max-height: 90vh; display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-end; pointer-events: auto; }
+        .shop-speech { position: relative; background: #ffffff; color: #2a2e3d; border: 4px solid #66c4ce; border-radius: 16px; padding: 20px 24px; font-weight: 600; font-size: 17px; line-height: 1.4; text-align: left; margin-bottom: 20px; margin-right: 20px; max-width: 90%; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        .shop-speech::after { content: ""; position: absolute; bottom: -14px; right: 40px; border-width: 14px 14px 0; border-style: solid; border-color: #66c4ce transparent transparent transparent; }
+        .shop-speech::before { content: ""; position: absolute; bottom: -9px; right: 44px; border-width: 10px 10px 0; border-style: solid; border-color: #ffffff transparent transparent transparent; z-index: 1; }
+        .shop-zheka { width: 100%; height: 100%; max-width: 100%; max-height: 100%; cursor: pointer; object-fit: contain; object-position: bottom right; image-rendering: pixelated; }
+
+        .shop2-page { position: absolute; inset: 0; z-index: 3500; display: none; flex-direction: column; background: #fff8e7; }
+        .shop2-page.open { display: flex; }
+        .shop2-page-bg { position: absolute; inset: 0; background: #fff8e7; z-index: 0; }
+        .shop2-page-header { position: relative; z-index: 10; display: flex; align-items: center; padding: 10px 16px; background: #fff8e7; border-bottom: 3px solid #0d1528; }
+        .shop2-page-back { background: transparent; border: none; padding: 0; cursor: pointer; display: block; z-index: 10; pointer-events: auto; }
+        .shop2-page-back img { height: 40px; width: auto; display: block; }
+        .shop2-page-coins { display: flex; align-items: center; gap: 6px; color: #0d1528; font-weight: 900; font-size: 18px; margin-left: 20px; }
+        .shop2-page-coins img { width: 24px; height: 24px; object-fit: contain; }
+        .shop2-page-body { position: relative; z-index: 2; flex: 1; padding: 16px; overflow: hidden; }
+        .shop2-bank { position: absolute; top: 16px; left: 16px; bottom: 16px; right: 540px; padding: 16px; overflow-y: auto; }
+        .shop2-plant-selector { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+        .shop2-selector-label { font-weight: 900; color: #2a2e3d; font-size: 14px; }
+        .shop2-plant-btn { padding: 6px 12px; background: #eee4c3; border: 2px solid #301a0c; border-radius: 6px; font-weight: 900; cursor: pointer; font-size: 13px; }
+        .shop2-plant-btn.selected { background: #8cd44a; border-color: #2a5a0c; }
+        .shop-slot-count { font-weight: 900; font-size: 13px; color: #21150b; text-shadow: 0 1px #fff; margin-top: 2px; }
+        .shop2-zheka-col { position: absolute; right: 0; bottom: 0; z-index: 3; width: 600px; height: 720px; max-width: 50vw; max-height: 90vh; display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-end; pointer-events: auto; }
+        .shop2-speech { position: relative; background: #ffffff; color: #2a2e3d; border: 4px solid #000; border-radius: 16px; padding: 20px 24px; font-weight: 600; font-size: 17px; line-height: 1.4; text-align: left; margin-bottom: 20px; margin-right: 20px; max-width: 90%; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        .shop2-speech::after { content: ""; position: absolute; bottom: -14px; right: 40px; border-width: 14px 14px 0; border-style: solid; border-color: #000 transparent transparent transparent; }
+        .shop2-speech::before { content: ""; position: absolute; bottom: -9px; right: 44px; border-width: 10px 10px 0; border-style: solid; border-color: #ffffff transparent transparent transparent; z-index: 1; }
+        .shop2-zheka { width: 100%; height: 100%; max-width: 100%; max-height: 100%; cursor: pointer; object-fit: contain; object-position: bottom right; }
+
+        #bottomBar { position: absolute; left: 0; right: 0; bottom: 0; height: 44px; display: flex; align-items: center; justify-content: flex-start; padding: 0 12px; background: rgba(0,0,0,0.55); color: #fff; font-weight: 900; font-size: 16px; z-index: 400; pointer-events: auto; }
+        #bottomBar img { width: 22px; height: 22px; object-fit: contain; }
+
         #nightOverlay { position: absolute; inset: 0; z-index: 250; pointer-events: none; background: linear-gradient(180deg, rgba(8,16,48,0.55) 0%, rgba(8,16,48,0.35) 50%, rgba(8,16,48,0.55) 100%); opacity: 0; transition: opacity 2s ease; mix-blend-mode: multiply; }
         #nightOverlay.active { opacity: 1; }
         #hawaiiOverlay { position: absolute; inset: 0; z-index: 240; pointer-events: none; background: linear-gradient(180deg, rgba(160,32,240,0.45) 0%, rgba(255,215,0,0.35) 50%, rgba(160,32,240,0.45) 100%); opacity: 0; transition: opacity 1.5s ease; mix-blend-mode: multiply; }
@@ -150,13 +213,6 @@
                 <img class="shop-btn" src="shop1 button.png" alt="Магазин" id="shopBtn">
                 <img class="shop-btn" src="э.png" alt="Эчпочмак" id="shop2Btn" style="display: none;">
             </div>
-            <div style="display:flex;gap:10px;margin-top:10px;">
-                <button id="exportProgressBtn" style="background:#4c9a1c;color:#fff;padding:10px;border:2px solid #000;border-radius:6px;font-weight:bold;cursor:pointer;">СКАЧАТЬ ПРОГРЕСС</button>
-                <label style="background:#8b3f16;color:#fff;padding:10px;border:2px solid #000;border-radius:6px;font-weight:bold;cursor:pointer;">
-                    ЗАГРУЗИТЬ ПРОГРЕСС
-                    <input type="file" id="importProgressInput" accept=".json" style="display:none;">
-                </label>
-            </div>
             <button id="resetProgressBtn" style="background:#d40000;color:#fff;padding:10px;border:2px solid #000;border-radius:6px;font-weight:bold;cursor:pointer;margin-top:20px;display:none;">СБРОСИТЬ ПРОГРЕСС</button>
         </div>
     </div>
@@ -167,6 +223,51 @@
             <button class="tutorial-speech-close" id="tutorialSpeechClose">×</button>
             <div class="tutorial-speech-text" id="tutorialSpeechText"></div>
             <button class="tutorial-speech-next" id="tutorialSpeechNext">Дальше</button>
+        </div>
+    </div>
+
+    <div class="shop-page" id="shopPage">
+        <div class="shop-page-bg"></div>
+        <div class="shop-page-header">
+            <button class="shop-page-back" id="shopBackBtn">
+                <img src="exit.png" alt="Выход">
+            </button>
+            <div class="shop-page-coins">
+                <img src="gifmoney.png" alt="">
+                <span id="shopCoins">0</span>
+            </div>
+        </div>
+        <div class="shop-page-body">
+            <div class="shop-bank" id="shopBank"></div>
+            <div class="shop-zheka-col">
+                <div class="shop-speech" id="shopSpeech">
+                    <div class="tutorial-speech-text" id="shopSpeechText"></div>
+                    <button class="tutorial-speech-next" id="shopSpeechNext" style="display: none;">Дальше</button>
+                </div>
+                <img class="shop-zheka" id="shopZheka" src="10317.gif" alt="Жека">
+            </div>
+        </div>
+    </div>
+
+    <div class="shop2-page" id="shop2Page">
+        <div class="shop2-page-bg"></div>
+        <div class="shop2-page-header">
+            <button class="shop2-page-back" id="shop2BackBtn">
+                <img src="exit.png" alt="Выход">
+            </button>
+            <div class="shop2-page-coins">
+                <img src="gifmoney.png" alt="">
+                <span id="shop2Coins">0</span>
+            </div>
+        </div>
+        <div class="shop2-page-body">
+            <div class="shop2-bank" id="shop2Bank"></div>
+            <div class="shop2-zheka-col">
+                <div class="shop2-speech" id="shop2Speech">
+                    <div class="tutorial-speech-text" id="shop2SpeechText"></div>
+                </div>
+                <img class="shop2-zheka" id="shop2Echpochmak" src="эчпочмак.gif" alt="Эчпочмак">
+            </div>
         </div>
     </div>
 
