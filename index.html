@@ -248,13 +248,14 @@ document.getElementById('metaOk').onclick=()=>{
 function exportLevel(){
   return {
     version:1,
-    meta:{ title:state.title, desc:state.desc, author:state.author },
+    meta:{ title:state.title, desc:state.desc, author:state.author, icon:'icon.png' },
     settings:{
       modeDayNight:state.modeDayNight,modeDayOnly:state.modeDayOnly,modeNightOnly:state.modeNightOnly,
       timer:state.timer,zombieStart:state.zombieStart,guaranteed:state.guaranteed,
       fogOpacity:state.fog,light:state.light,
       gradColor1:state.gradColor1,gradColor2:state.gradColor2,
-      zombieCounts:state.zombieCounts
+      zombieCounts:state.zombieCounts,
+      musicFileName: state.musicFileName || ''
     },
     grid:state.cells.map(row=>row.map(c=>({tile:c.tile,zombie:c.zombie,obj:c.obj})))
   };
