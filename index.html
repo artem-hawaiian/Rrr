@@ -195,8 +195,18 @@ function renderBoard(){
 }
 function zombieImg(z){return z==='cone'?'konys idet.gif':z==='micro'?'11285.gif':z==='giga'?'11289.gif':z==='kamikaze'?'11284.gif':'kvasake walk.gif';}
 function objImg(o){return o==='mower'?'frisk.webp':o==='pot'?'горшок.png':'';}
-function applyTool(r,c){if(selectedZombie)state.cells[r][c].zombie=selectedZombie;else if(selectedObject)state.cells[r][c].obj=selectedObject;else state.cells[r][c].tile=selectedTile;renderBoard();}
-function clearCell(r,c){state.cells[r][c].zombie=null;state.cells[r][c].obj=null;state.cells[r][c].tile='grass1';renderBoard();}
+function applyTool(r,c){
+  if(selectedZombie) state.cells[r][c].zombie=selectedZombie;
+  else if(selectedObject) state.cells[r][c].obj=selectedObject;
+  else state.cells[r][c].tile=selectedTile;
+  renderBoard();
+}
+function clearCell(r,c){
+  state.cells[r][c].zombie=null;
+  state.cells[r][c].obj=null;
+  state.cells[r][c].tile='grass1';
+  renderBoard();
+}
 function setActive(g,b){g.querySelectorAll('button').forEach(x=>x.classList.remove('active'));if(b)b.classList.add('active');}
 
 document.getElementById('zombieTools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;selectedZombie=b.dataset.z;selectedObject=null;setActive(document.getElementById('zombieTools'),b);setActive(document.getElementById('objectTools'),null);});
@@ -254,17 +264,34 @@ function exportLevel(){
       timer:state.timer,zombieStart:state.zombieStart,guaranteed:state.guaranteed,
       fogOpacity:state.fog,light:state.light,
       gradColor1:state.gradColor1,gradColor2:state.gradColor2,
-      zombieCounts:state.zombieCounts,
+      zombieCounts: state.zombieCounts,
       musicFileName: state.musicFileName || ''
     },
-    grid:state.cells.map(row=>row.map(c=>({tile:c.tile,zombie:c.zombie,obj:c.obj})))
+    grid: state.cells.map(row=>row.map(c=>({tile:c.tile,zombie:c.zombie,obj:c.obj})))
   };
 }
 function importLevel(data){
   if(!data||!data.grid)return;
   if(data.meta){state.title=data.meta.title||'';state.desc=data.meta.desc||'';state.author=data.meta.author||'';}
-  if(data.settings){const s=data.settings;state.modeDayNight=!!s.modeDayNight;state.modeDayOnly=!!s.modeDayOnly;state.modeNightOnly=!!s.modeNightOnly;state.timer=s.timer||'00:00';state.zombieStart=s.zombieStart||'00:00';state.guaranteed=!!s.guaranteed;state.fog=s.fogOpacity!=null?s.fogOpacity:100;state.light=s.light||'day';state.gradColor1=s.gradColor1||'#aaaaaa';state.gradColor2=s.gradColor2||'#444444';state.zombieCounts=Object.assign({normal:10,cone:5,micro:2,giga:1,kamikaze:1},s.zombieCounts||{});}
-  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const g=data.grid[r]&&data.grid[r][c];state.cells[r][c]={tile:g&&g.tile?g.tile:'grass1',zombie:g&&g.zombie?g.zombie:null,obj:g&&g.obj?g.obj:null};}
+  if(data.settings){
+    const s=data.settings;
+    state.modeDayNight=!!s.modeDayNight;state.modeDayOnly=!!s.modeDayOnly;state.modeNightOnly=!!s.modeNightOnly;
+    state.timer=s.timer||'00:00';state.zombieStart=s.zombieStart||'00:00';
+    state.guaranteed=!!s.guaranteed;
+    state.fog=s.fogOpacity!=null?s.fogOpacity:100;
+    state.light=s.light||'day';
+    state.gradColor1=s.gradColor1||'#aaaaaa';
+    state.gradColor2=s.gradColor2||'#444444';
+    state.zombieCounts=Object.assign({normal:10,cone:5,micro:2,giga:1,kamikaze:1},s.zombieCounts||{});
+  }
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+    const g=data.grid[r]&&data.grid[r][c];
+    state.cells[r][c]={tile:g&&g.tile?g.tile:'grass1',zombie:g&&g.zombie?g.zombie:null,obj:g&&g.obj?g.obj:null};
+  }
+  ['normal','cone','micro','giga','kamikaze'].forEach(k=>{
+    const el=document.getElementById('cnt_'+k);
+    if(el) el.value=state.zombieCounts[k]||0;
+  });
   renderBoard();
 }
 async function makeZip(files){
