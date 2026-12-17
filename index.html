@@ -89,6 +89,12 @@
     </div>
     <div class="small">Сколько всего зомби появится за уровень. Типы берутся из клеток выше.</div>
 
+    <h3>Спавн зомби</h3>
+    <label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700">
+      <input type="checkbox" id="spawnZombies" checked> Зомби появляются
+    </label>
+    <div class="small">Если снять — зомби не будут спавниться вообще (карта, трава, музыка работают).</div>
+
     <h3>Объекты</h3>
     <div class="tool" id="objectTools">
       <button data-o="mower">Газонокосилка</button>
@@ -166,6 +172,7 @@ const state={
   customGrassDataUrl:'',
   iconDataUrl:'',
   totalZombies:10,
+  spawnZombies:true,
   zombieCounts:{normal:0,cone:0,micro:0,giga:0,kamikaze:0}
 };
 let selectedZombie=null,selectedObject=null,selectedTile='grass1';
@@ -238,6 +245,7 @@ document.getElementById('zombieStart').addEventListener('input',e=>state.zombieS
 document.getElementById('guaranteed').addEventListener('change',e=>state.guaranteed=e.target.checked);
 document.getElementById('musicFile').addEventListener('input',e=>state.musicFileName=e.target.value);
 document.getElementById('totalZombies').addEventListener('input',e=>{ state.totalZombies=+e.target.value||0; });
+document.getElementById('spawnZombies').addEventListener('change',e=>state.spawnZombies=e.target.checked);
 
 const customGrassFile=document.getElementById('customGrassFile');
 document.getElementById('useCustomGrass').onclick=()=>{const f=customGrassFile.files&&customGrassFile.files[0];if(!f){alert('Выбери файл травы');return;}const r=new FileReader();r.onload=()=>{state.customGrassDataUrl=r.result;renderBoard();};r.readAsDataURL(f);};
@@ -277,7 +285,8 @@ function exportLevel(){
       gradColor1:state.gradColor1,gradColor2:state.gradColor2,
       musicFileName: state.musicFileName || '',
       zombieCounts: state.zombieCounts,
-      totalZombies: state.totalZombies
+      totalZombies: state.totalZombies,
+      spawnZombies: state.spawnZombies
     },
     grid: state.cells.map(row=>row.map(c=>({
       tile: c.tile,
@@ -308,6 +317,7 @@ function importLevel(data){
     state.gradColor2=s.gradColor2||'#444444';
     state.musicFileName=s.musicFileName||'';
     state.totalZombies = s.totalZombies!=null ? s.totalZombies : 10;
+    state.spawnZombies = s.spawnZombies !== false;
     state.zombieCounts = Object.assign(
       {normal:0,cone:0,micro:0,giga:0,kamikaze:0},
       s.zombieCounts || {}
@@ -324,6 +334,7 @@ function importLevel(data){
     }
   }
   document.getElementById('totalZombies').value = state.totalZombies;
+  document.getElementById('spawnZombies').checked = state.spawnZombies;
   renderBoard();
 }
 
