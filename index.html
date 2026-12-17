@@ -12,7 +12,6 @@
   .top input[type=text]{cursor:text;min-width:110px}
   .top label{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700}
   .top .download-btn{background:#8cd44a;color:#000;border:3px solid #000;padding:8px 18px;font-size:14px;font-weight:900;margin-left:auto;box-shadow:0 2px 0 #000}
-  .top .download-btn:hover{filter:brightness(1.1)}
   .wrap{display:flex;height:calc(100vh - 60px)}
   .side{width:280px;background:#24272b;border-right:2px solid #000;padding:10px;overflow:auto}
   .side h3{font-size:13px;margin:10px 0 5px;color:#9ad0ff}
@@ -75,7 +74,7 @@
 
 <div class="wrap">
   <div class="side">
-    <h3>Зомби на карте (клик по клетке)</h3>
+    <h3>Зомби на карте</h3>
     <div class="tool" id="zombieTools">
       <button data-z="normal">Обычный</button>
       <button data-z="cone">Конус</button>
@@ -84,7 +83,7 @@
       <button data-z="kamikaze">Камикадзе</button>
     </div>
 
-    <h3>Сколько каких зомби в уровне</h3>
+    <h3>Сколько каких зомби</h3>
     <div class="zombie-counts">
       <label>Обычные <input type="number" id="cnt_normal" value="10" min="0"></label>
       <label>Конус <input type="number" id="cnt_cone" value="5" min="0"></label>
@@ -93,7 +92,7 @@
       <label>Камикадзе <input type="number" id="cnt_kamikaze" value="1" min="0"></label>
     </div>
 
-    <h3>Объекты (клик по клетке)</h3>
+    <h3>Объекты</h3>
     <div class="tool" id="objectTools">
       <button data-o="mower">Газонокосилка</button>
       <button data-o="pot">Горшки</button>
@@ -108,7 +107,6 @@
       <input type="file" id="customGrassFile" accept="image/*">
       <button id="useCustomGrass">Применить траву</button>
     </div>
-    <div class="small">Загрузи свою картинку травы — она заменит «Траву 1».</div>
 
     <h3>Освещение / погода</h3>
     <div class="tool">
@@ -116,29 +114,19 @@
       <button id="moonBtn"><img src="luna.png" style="width:16px;height:16px;vertical-align:middle" onerror="this.style.display='none'"> Ночь</button>
       <button id="fogBtn"><img src="tuman.png" style="width:16px;height:16px;vertical-align:middle" onerror="this.style.display='none'"> Туман</button>
     </div>
-    <div class="fog-slider">
-      Прозрачность тумана
-      <input type="range" id="fogOpacity" min="0" max="100" value="100">
-      <span id="fogVal">100%</span>
-    </div>
-    <div class="gradient-row">
-      Градиент:
-      <input type="color" id="gradColor1" value="#aaaaaa">
-      <input type="color" id="gradColor2" value="#444444">
-      <button id="applyGrad">Применить</button>
-    </div>
+    <div class="fog-slider">Прозрачность тумана<input type="range" id="fogOpacity" min="0" max="100" value="100"><span id="fogVal">100%</span></div>
+    <div class="gradient-row">Градиент:<input type="color" id="gradColor1" value="#aaaaaa"><input type="color" id="gradColor2" value="#444444"><button id="applyGrad">Применить</button></div>
 
     <h3>Музыка (файл)</h3>
-    <div class="file-row">
-      <input type="file" id="musicUpload" accept="audio/*">
-      <button id="clearMusic">Очистить</button>
-    </div>
+    <div class="file-row"><input type="file" id="musicUpload" accept="audio/*"><button id="clearMusic">Очистить</button></div>
     <div class="small" id="musicName">Файл не выбран</div>
 
-    <h3>Метаданные уровня</h3>
-    <div class="tool">
-      <button id="metaBtn">Иконка / Название / Описание / Автор</button>
-    </div>
+    <h3>Иконка уровня (файл)</h3>
+    <div class="file-row"><input type="file" id="iconUpload" accept="image/*"></div>
+    <div class="small" id="iconName">loil.png</div>
+
+    <h3>Метаданные</h3>
+    <div class="tool"><button id="metaBtn">Название / Описание / Автор</button></div>
   </div>
 
   <div class="main">
@@ -151,7 +139,6 @@
 <div class="bottom">
   <button id="clearBtn">Очистить поле</button>
   <button id="loadBtn">Загрузить уровень</button>
-  <button id="playBtn">Сохранить в игру</button>
   <button id="downloadBtn2" class="download-btn">⬇ Скачать папку уровня</button>
   <input type="file" id="loadFile" accept=".json,application/json" style="display:none">
 </div>
@@ -159,20 +146,10 @@
 <div class="modal" id="metaModal">
   <div class="modal-box">
     <h2>Данные уровня</h2>
-    <div class="modal-row">
-      <img id="metaIconPreview" src="loil.png" alt="icon" onerror="this.src='loil.png'">
-      <div style="flex:1">
-        <div style="font-size:12px;margin-bottom:4px">Иконка (файл)</div>
-        <input type="text" id="metaIcon" value="loil.png">
-      </div>
-    </div>
-    <div class="modal-row"><input type="text" id="metaTitle" placeholder="Название"></div>
+    <div class="modal-row"><img id="metaIconPreview" src="loil.png" alt="icon" onerror="this.src='loil.png'"><div style="flex:1"><input type="text" id="metaTitle" placeholder="Название"></div></div>
     <div class="modal-row"><textarea id="metaDesc" placeholder="Описание"></textarea></div>
     <div class="modal-row"><input type="text" id="metaAuthor" placeholder="Автор"></div>
-    <div class="modal-btns">
-      <button class="no" id="metaCancel">✕</button>
-      <button class="ok" id="metaOk">✓</button>
-    </div>
+    <div class="modal-btns"><button class="no" id="metaCancel">✕</button><button class="ok" id="metaOk">✓</button></div>
   </div>
 </div>
 
@@ -180,363 +157,161 @@
 (function(){
 'use strict';
 
-const COLS = 9, ROWS = 5;
-const board = document.getElementById('board');
-const state = {
-  cells: Array.from({length: ROWS}, () => Array.from({length: COLS}, () => ({ tile:'grass1', zombie:null, obj:null }))),
-  modeDayNight:false, modeDayOnly:false, modeNightOnly:false,
-  timer:'00:00', zombieStart:'00:00', guaranteed:false,
-  music:'', musicFileName:'', fog:100, light:'day',
-  gradColor1:'#aaaaaa', gradColor2:'#444444',
-  icon:'loil.png', title:'', desc:'', author:'',
+const COLS=9, ROWS=5;
+const board=document.getElementById('board');
+const state={
+  cells:Array.from({length:ROWS},()=>Array.from({length:COLS},()=>({tile:'grass1',zombie:null,obj:null}))),
+  modeDayNight:false,modeDayOnly:false,modeNightOnly:false,
+  timer:'00:00',zombieStart:'00:00',guaranteed:false,
+  musicDataUrl:'',musicFileName:'',fog:100,light:'day',
+  gradColor1:'#aaaaaa',gradColor2:'#444444',
+  title:'',desc:'',author:'',
   customGrassDataUrl:'',
-  zombieCounts: { normal:10, cone:5, micro:2, giga:1, kamikaze:1 }
+  iconDataUrl:'',
+  zombieCounts:{normal:10,cone:5,micro:2,giga:1,kamikaze:1}
 };
-let selectedZombie=null, selectedObject=null, selectedTile='grass1';
-
-const TILE_IMG = { grass1:'trava.webp', grass2:'trava2.webp' };
+let selectedZombie=null,selectedObject=null,selectedTile='grass1';
+const TILE_IMG={grass1:'trava.webp',grass2:'trava2.webp'};
 
 function makeCell(r,c){
   const d=document.createElement('div');
   d.className='cell'; d.dataset.r=r; d.dataset.c=c;
-  d.addEventListener('click', e=>{ e.preventDefault(); applyTool(r,c); });
-  d.addEventListener('contextmenu', e=>{ e.preventDefault(); clearCell(r,c); });
+  d.addEventListener('click',e=>{e.preventDefault();applyTool(r,c);});
+  d.addEventListener('contextmenu',e=>{e.preventDefault();clearCell(r,c);});
   return d;
 }
-function buildBoard(){
-  board.innerHTML='';
-  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++) board.appendChild(makeCell(r,c));
-  renderBoard();
-}
+function buildBoard(){board.innerHTML='';for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)board.appendChild(makeCell(r,c));renderBoard();}
 function renderBoard(){
-  const cells=board.querySelectorAll('.cell'); let i=0;
-  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
-    const el=cells[i++], st=state.cells[r][c];
-    let bg = TILE_IMG[st.tile] || TILE_IMG.grass1;
-    if(st.tile==='grass1' && state.customGrassDataUrl) bg = state.customGrassDataUrl;
-    el.style.backgroundImage = `url('${bg}')`;
-    el.innerHTML='';
-    if(st.zombie){
-      const img=document.createElement('img'); img.src=zombieImg(st.zombie); img.alt=st.zombie; el.appendChild(img);
-      const lbl=document.createElement('div'); lbl.className='item-label'; lbl.textContent=st.zombie; el.appendChild(lbl);
-    }
-    if(st.obj){
-      const img=document.createElement('img'); img.src=objImg(st.obj); img.alt=st.obj; el.appendChild(img);
-      const lbl=document.createElement('div'); lbl.className='item-label'; lbl.textContent=st.obj; el.appendChild(lbl);
-    }
+  const cells=board.querySelectorAll('.cell');let i=0;
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+    const el=cells[i++],st=state.cells[r][c];
+    let bg=TILE_IMG[st.tile]||TILE_IMG.grass1;
+    if(st.tile==='grass1'&&state.customGrassDataUrl)bg=state.customGrassDataUrl;
+    el.style.backgroundImage=`url('${bg}')`;el.innerHTML='';
+    if(st.zombie){const img=document.createElement('img');img.src=zombieImg(st.zombie);el.appendChild(img);const l=document.createElement('div');l.className='item-label';l.textContent=st.zombie;el.appendChild(l);}
+    if(st.obj){const img=document.createElement('img');img.src=objImg(st.obj);el.appendChild(img);const l=document.createElement('div');l.className='item-label';l.textContent=st.obj;el.appendChild(l);}
   }
-  applyLight(); applyFog();
+  applyLight();applyFog();
 }
-function zombieImg(z){
-  if(z==='normal') return 'kvasake walk.gif';
-  if(z==='cone') return 'konys idet.gif';
-  if(z==='micro') return '11285.gif';
-  if(z==='giga') return '11289.gif';
-  if(z==='kamikaze') return '11284.gif';
-  return 'kvasake walk.gif';
-}
-function objImg(o){
-  if(o==='mower') return 'frisk.webp';
-  if(o==='pot') return 'горшок.png';
-  return '';
-}
-function applyTool(r,c){
-  if(selectedZombie) state.cells[r][c].zombie=selectedZombie;
-  else if(selectedObject) state.cells[r][c].obj=selectedObject;
-  else state.cells[r][c].tile=selectedTile;
-  renderBoard();
-}
-function clearCell(r,c){
-  state.cells[r][c].zombie=null; state.cells[r][c].obj=null; state.cells[r][c].tile='grass1';
-  renderBoard();
-}
-function setActive(group, btn){
-  group.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
-  if(btn) btn.classList.add('active');
-}
+function zombieImg(z){return z==='cone'?'konys idet.gif':z==='micro'?'11285.gif':z==='giga'?'11289.gif':z==='kamikaze'?'11284.gif':'kvasake walk.gif';}
+function objImg(o){return o==='mower'?'frisk.webp':o==='pot'?'горшок.png':'';}
+function applyTool(r,c){if(selectedZombie)state.cells[r][c].zombie=selectedZombie;else if(selectedObject)state.cells[r][c].obj=selectedObject;else state.cells[r][c].tile=selectedTile;renderBoard();}
+function clearCell(r,c){state.cells[r][c].zombie=null;state.cells[r][c].obj=null;state.cells[r][c].tile='grass1';renderBoard();}
+function setActive(g,b){g.querySelectorAll('button').forEach(x=>x.classList.remove('active'));if(b)b.classList.add('active');}
 
-document.getElementById('zombieTools').addEventListener('click', e=>{
-  const b=e.target.closest('button'); if(!b) return;
-  selectedZombie=b.dataset.z; selectedObject=null;
-  setActive(document.getElementById('zombieTools'), b);
-  setActive(document.getElementById('objectTools'), null);
-});
-document.getElementById('objectTools').addEventListener('click', e=>{
-  const b=e.target.closest('button'); if(!b) return;
-  selectedObject=b.dataset.o; selectedZombie=null;
-  setActive(document.getElementById('objectTools'), b);
-  setActive(document.getElementById('zombieTools'), null);
-});
-document.getElementById('tilePalette').addEventListener('click', e=>{
-  const b=e.target.closest('button'); if(!b) return;
-  selectedTile=b.dataset.t; selectedZombie=null; selectedObject=null;
-  setActive(document.getElementById('tilePalette'), b);
-  setActive(document.getElementById('zombieTools'), null);
-  setActive(document.getElementById('objectTools'), null);
-});
+document.getElementById('zombieTools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;selectedZombie=b.dataset.z;selectedObject=null;setActive(document.getElementById('zombieTools'),b);setActive(document.getElementById('objectTools'),null);});
+document.getElementById('objectTools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;selectedObject=b.dataset.o;selectedZombie=null;setActive(document.getElementById('objectTools'),b);setActive(document.getElementById('zombieTools'),null);});
+document.getElementById('tilePalette').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;selectedTile=b.dataset.t;selectedZombie=null;selectedObject=null;setActive(document.getElementById('tilePalette'),b);setActive(document.getElementById('zombieTools'),null);setActive(document.getElementById('objectTools'),null);});
 
-function applyLight(){
-  const fog=document.getElementById('previewFog');
-  if(state.light==='night'){ fog.style.background='#000'; fog.style.opacity=0.55; }
-  else if(state.light==='day'){ fog.style.background='#fff'; fog.style.opacity=0; }
-  else if(state.light==='fog'){ fog.style.background=`linear-gradient(180deg, ${state.gradColor1}, ${state.gradColor2})`; fog.style.opacity=state.fog/100; }
-}
-function applyFog(){
-  const fog=document.getElementById('previewFog');
-  if(state.light==='fog'){ fog.style.background=`linear-gradient(180deg, ${state.gradColor1}, ${state.gradColor2})`; fog.style.opacity=state.fog/100; }
-  else applyLight();
-}
+function applyLight(){const f=document.getElementById('previewFog');if(state.light==='night'){f.style.background='#000';f.style.opacity=0.55;}else if(state.light==='day'){f.style.background='#fff';f.style.opacity=0;}else if(state.light==='fog'){f.style.background=`linear-gradient(180deg, ${state.gradColor1}, ${state.gradColor2})`;f.style.opacity=state.fog/100;}}
+function applyFog(){const f=document.getElementById('previewFog');if(state.light==='fog'){f.style.background=`linear-gradient(180deg, ${state.gradColor1}, ${state.gradColor2})`;f.style.opacity=state.fog/100;}else applyLight();}
+document.getElementById('sunBtn').onclick=()=>{state.light='day';renderBoard();};
+document.getElementById('moonBtn').onclick=()=>{state.light='night';renderBoard();};
+document.getElementById('fogBtn').onclick=()=>{state.light='fog';renderBoard();};
+document.getElementById('fogOpacity').addEventListener('input',e=>{state.fog=+e.target.value;document.getElementById('fogVal').textContent=state.fog+'%';applyFog();});
+document.getElementById('applyGrad').onclick=()=>{state.gradColor1=document.getElementById('gradColor1').value;state.gradColor2=document.getElementById('gradColor2').value;state.light='fog';applyFog();};
 
-document.getElementById('sunBtn').onclick=()=>{ state.light='day'; renderBoard(); };
-document.getElementById('moonBtn').onclick=()=>{ state.light='night'; renderBoard(); };
-document.getElementById('fogBtn').onclick=()=>{ state.light='fog'; renderBoard(); };
-document.getElementById('fogOpacity').addEventListener('input', e=>{
-  state.fog=+e.target.value; document.getElementById('fogVal').textContent=state.fog+'%'; applyFog();
-});
-document.getElementById('applyGrad').onclick=()=>{
-  state.gradColor1=document.getElementById('gradColor1').value;
-  state.gradColor2=document.getElementById('gradColor2').value;
-  state.light='fog'; applyFog();
-};
-
-document.getElementById('modeDayNight').addEventListener('change', e=>{ state.modeDayNight=e.target.checked; });
-document.getElementById('modeDayOnly').addEventListener('change', e=>{ state.modeDayOnly=e.target.checked; });
-document.getElementById('modeNightOnly').addEventListener('change', e=>{ state.modeNightOnly=e.target.checked; });
-document.getElementById('timerVal').addEventListener('input', e=>{ state.timer=e.target.value; });
-document.getElementById('zombieStart').addEventListener('input', e=>{ state.zombieStart=e.target.value; });
-document.getElementById('guaranteed').addEventListener('change', e=>{ state.guaranteed=e.target.checked; });
-document.getElementById('musicFile').addEventListener('input', e=>{ state.music=e.target.value; });
-
-['normal','cone','micro','giga','kamikaze'].forEach(k=>{
-  const el=document.getElementById('cnt_'+k);
-  if(el) el.addEventListener('input', e=>{ state.zombieCounts[k]=+e.target.value || 0; });
-});
+document.getElementById('modeDayNight').addEventListener('change',e=>state.modeDayNight=e.target.checked);
+document.getElementById('modeDayOnly').addEventListener('change',e=>state.modeDayOnly=e.target.checked);
+document.getElementById('modeNightOnly').addEventListener('change',e=>state.modeNightOnly=e.target.checked);
+document.getElementById('timerVal').addEventListener('input',e=>state.timer=e.target.value);
+document.getElementById('zombieStart').addEventListener('input',e=>state.zombieStart=e.target.value);
+document.getElementById('guaranteed').addEventListener('change',e=>state.guaranteed=e.target.checked);
+document.getElementById('musicFile').addEventListener('input',e=>state.musicFileName=e.target.value);
+['normal','cone','micro','giga','kamikaze'].forEach(k=>{const el=document.getElementById('cnt_'+k);if(el)el.addEventListener('input',e=>state.zombieCounts[k]=+e.target.value||0);});
 
 const customGrassFile=document.getElementById('customGrassFile');
-document.getElementById('useCustomGrass').onclick=()=>{
-  const f=customGrassFile.files && customGrassFile.files[0];
-  if(!f){ alert('Выбери файл травы'); return; }
-  const r=new FileReader();
-  r.onload=()=>{ state.customGrassDataUrl=r.result; renderBoard(); };
-  r.readAsDataURL(f);
-};
+document.getElementById('useCustomGrass').onclick=()=>{const f=customGrassFile.files&&customGrassFile.files[0];if(!f){alert('Выбери файл травы');return;}const r=new FileReader();r.onload=()=>{state.customGrassDataUrl=r.result;renderBoard();};r.readAsDataURL(f);};
 
 const musicUpload=document.getElementById('musicUpload');
-musicUpload.addEventListener('change', ()=>{
-  const f=musicUpload.files && musicUpload.files[0];
-  if(!f) return;
-  const r=new FileReader();
-  r.onload=()=>{
-    state.music=r.result;
-    state.musicFileName=f.name;
-    document.getElementById('musicFile').value=f.name;
-    document.getElementById('musicName').textContent='Файл: '+f.name;
-    try { const a=new Audio(r.result); a.play().catch(()=>{}); setTimeout(()=>a.pause(),1500); } catch(e){}
-  };
-  r.readAsDataURL(f);
-});
-document.getElementById('clearMusic').onclick=()=>{
-  state.music=''; state.musicFileName=''; musicUpload.value='';
-  document.getElementById('musicFile').value='';
-  document.getElementById('musicName').textContent='Файл не выбран';
-};
+musicUpload.addEventListener('change',()=>{const f=musicUpload.files&&musicUpload.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{state.musicDataUrl=r.result;state.musicFileName=f.name;document.getElementById('musicFile').value=f.name;document.getElementById('musicName').textContent='Файл: '+f.name;};r.readAsDataURL(f);});
+document.getElementById('clearMusic').onclick=()=>{state.musicDataUrl='';state.musicFileName='';musicUpload.value='';document.getElementById('musicFile').value='';document.getElementById('musicName').textContent='Файл не выбран';};
+
+const iconUpload=document.getElementById('iconUpload');
+iconUpload.addEventListener('change',()=>{const f=iconUpload.files&&iconUpload.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{state.iconDataUrl=r.result;document.getElementById('iconName').textContent=f.name;document.getElementById('metaIconPreview').src=r.result;};r.readAsDataURL(f);});
 
 document.getElementById('metaBtn').onclick=()=>{
-  document.getElementById('metaIcon').value=state.icon;
   document.getElementById('metaTitle').value=state.title;
   document.getElementById('metaDesc').value=state.desc;
   document.getElementById('metaAuthor').value=state.author;
-  document.getElementById('metaIconPreview').src=state.icon;
+  document.getElementById('metaIconPreview').src=state.iconDataUrl||'loil.png';
   document.getElementById('metaModal').classList.add('open');
 };
-document.getElementById('metaIcon').addEventListener('input', e=>{
-  document.getElementById('metaIconPreview').src=e.target.value || 'loil.png';
-});
 document.getElementById('metaCancel').onclick=()=>document.getElementById('metaModal').classList.remove('open');
 document.getElementById('metaOk').onclick=()=>{
-  state.icon=document.getElementById('metaIcon').value || 'loil.png';
-  state.title=document.getElementById('metaTitle').value || '';
-  state.desc=document.getElementById('metaDesc').value || '';
-  state.author=document.getElementById('metaAuthor').value || '';
+  state.title=document.getElementById('metaTitle').value||'';
+  state.desc=document.getElementById('metaDesc').value||'';
+  state.author=document.getElementById('metaAuthor').value||'';
   document.getElementById('metaModal').classList.remove('open');
 };
 
 function exportLevel(){
   return {
-    version: 1,
-    meta: { icon: state.icon, title: state.title, desc: state.desc, author: state.author },
-    settings: {
-      modeDayNight: state.modeDayNight, modeDayOnly: state.modeDayOnly, modeNightOnly: state.modeNightOnly,
-      timer: state.timer, zombieStart: state.zombieStart, guaranteed: state.guaranteed,
-      music: state.music, musicFileName: state.musicFileName,
-      fogOpacity: state.fog, light: state.light,
-      gradColor1: state.gradColor1, gradColor2: state.gradColor2,
-      customGrassDataUrl: state.customGrassDataUrl,
-      zombieCounts: state.zombieCounts
+    version:1,
+    meta:{ title:state.title, desc:state.desc, author:state.author },
+    settings:{
+      modeDayNight:state.modeDayNight,modeDayOnly:state.modeDayOnly,modeNightOnly:state.modeNightOnly,
+      timer:state.timer,zombieStart:state.zombieStart,guaranteed:state.guaranteed,
+      fogOpacity:state.fog,light:state.light,
+      gradColor1:state.gradColor1,gradColor2:state.gradColor2,
+      zombieCounts:state.zombieCounts
     },
-    grid: state.cells.map(row=>row.map(c=>({ tile:c.tile, zombie:c.zombie, obj:c.obj })))
+    grid:state.cells.map(row=>row.map(c=>({tile:c.tile,zombie:c.zombie,obj:c.obj})))
   };
 }
-
 function importLevel(data){
-  if(!data || !data.grid) return;
-  if(data.meta){
-    state.icon=data.meta.icon || 'loil.png';
-    state.title=data.meta.title || '';
-    state.desc=data.meta.desc || '';
-    state.author=data.meta.author || '';
-  }
-  if(data.settings){
-    const s=data.settings;
-    state.modeDayNight=!!s.modeDayNight; state.modeDayOnly=!!s.modeDayOnly; state.modeNightOnly=!!s.modeNightOnly;
-    state.timer=s.timer || '00:00'; state.zombieStart=s.zombieStart || '00:00';
-    state.guaranteed=!!s.guaranteed;
-    state.music=s.music || ''; state.musicFileName=s.musicFileName || '';
-    state.fog=s.fogOpacity != null ? s.fogOpacity : 100;
-    state.light=s.light || 'day';
-    state.gradColor1=s.gradColor1 || '#aaaaaa';
-    state.gradColor2=s.gradColor2 || '#444444';
-    state.customGrassDataUrl=s.customGrassDataUrl || '';
-    state.zombieCounts=Object.assign({normal:10,cone:5,micro:2,giga:1,kamikaze:1}, s.zombieCounts || {});
-  }
-  document.getElementById('modeDayNight').checked=state.modeDayNight;
-  document.getElementById('modeDayOnly').checked=state.modeDayOnly;
-  document.getElementById('modeNightOnly').checked=state.modeNightOnly;
-  document.getElementById('timerVal').value=state.timer;
-  document.getElementById('zombieStart').value=state.zombieStart;
-  document.getElementById('guaranteed').checked=state.guaranteed;
-  document.getElementById('musicFile').value=state.musicFileName || '';
-  document.getElementById('musicName').textContent=state.musicFileName ? 'Файл: '+state.musicFileName : 'Файл не выбран';
-  document.getElementById('fogOpacity').value=state.fog;
-  document.getElementById('fogVal').textContent=state.fog+'%';
-  document.getElementById('gradColor1').value=state.gradColor1;
-  document.getElementById('gradColor2').value=state.gradColor2;
-  ['normal','cone','micro','giga','kamikaze'].forEach(k=>{
-    const el=document.getElementById('cnt_'+k);
-    if(el) el.value=state.zombieCounts[k] || 0;
-  });
-  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
-    const g=data.grid[r] && data.grid[r][c];
-    state.cells[r][c]={ tile:g&&g.tile?g.tile:'grass1', zombie:g&&g.zombie?g.zombie:null, obj:g&&g.obj?g.obj:null };
-  }
+  if(!data||!data.grid)return;
+  if(data.meta){state.title=data.meta.title||'';state.desc=data.meta.desc||'';state.author=data.meta.author||'';}
+  if(data.settings){const s=data.settings;state.modeDayNight=!!s.modeDayNight;state.modeDayOnly=!!s.modeDayOnly;state.modeNightOnly=!!s.modeNightOnly;state.timer=s.timer||'00:00';state.zombieStart=s.zombieStart||'00:00';state.guaranteed=!!s.guaranteed;state.fog=s.fogOpacity!=null?s.fogOpacity:100;state.light=s.light||'day';state.gradColor1=s.gradColor1||'#aaaaaa';state.gradColor2=s.gradColor2||'#444444';state.zombieCounts=Object.assign({normal:10,cone:5,micro:2,giga:1,kamikaze:1},s.zombieCounts||{});}
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const g=data.grid[r]&&data.grid[r][c];state.cells[r][c]={tile:g&&g.tile?g.tile:'grass1',zombie:g&&g.zombie?g.zombie:null,obj:g&&g.obj?g.obj:null};}
   renderBoard();
 }
-
-/* ====== Экспорт в папку (ZIP) ====== */
 async function makeZip(files){
-  const enc = new TextEncoder();
-  const chunks = [];
-  const central = [];
-  let offset = 0;
-  const crcTable = (()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);t[n]=c>>>0;}return t;})();
+  const enc=new TextEncoder();const chunks=[];const central=[];let offset=0;
+  const crcTable=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);t[n]=c>>>0;}return t;})();
   function crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=crcTable[(c^u8[i])&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
   function u16(n){return [n&255,(n>>8)&255];}
   function u32(n){return [n&255,(n>>8)&255,(n>>16)&255,(n>>24)&255];}
   for(const f of files){
-    const nameU8 = enc.encode(f.name);
-    const data = f.data;
-    const crc = crc32(data);
-    const local = new Uint8Array([
-      0x50,0x4b,0x03,0x04,
-      20,0, 0,0, 0,0,0,0,0,0,
-      ...u32(crc),
-      ...u32(data.length),
-      ...u32(data.length),
-      ...u16(nameU8.length),
-      0,0,
-      ...nameU8
-    ]);
-    chunks.push(local, data);
-    const centralEntry = new Uint8Array([
-      0x50,0x4b,0x01,0x02,
-      20,0, 20,0, 0,0, 0,0,0,0,0,0,
-      ...u32(crc),
-      ...u32(data.length),
-      ...u32(data.length),
-      ...u16(nameU8.length),
-      0,0, 0,0, 0,0, 0,0,
-      ...u32(0),
-      ...u32(offset),
-      ...nameU8
-    ]);
-    central.push(centralEntry);
-    offset += local.length + data.length;
+    const nameU8=enc.encode(f.name),data=f.data,crc=crc32(data);
+    const local=new Uint8Array([0x50,0x4b,0x03,0x04,20,0,0,0,0,0,0,0,0,0,...u32(crc),...u32(data.length),...u32(data.length),...u16(nameU8.length),0,0,...nameU8]);
+    chunks.push(local,data);
+    const centralEntry=new Uint8Array([0x50,0x4b,0x01,0x02,20,0,20,0,0,0,0,0,0,0,0,0,...u32(crc),...u32(data.length),...u32(data.length),...u16(nameU8.length),0,0,0,0,0,0,0,0,...u32(0),...u32(offset),...nameU8]);
+    central.push(centralEntry);offset+=local.length+data.length;
   }
-  const centralStart = offset;
-  let centralSize = 0;
-  central.forEach(c=>{ chunks.push(c); centralSize += c.length; });
-  const end = new Uint8Array([
-    0x50,0x4b,0x05,0x06,
-    0,0, 0,0,
-    ...u16(files.length),
-    ...u16(files.length),
-    ...u32(centralSize),
-    ...u32(centralStart),
-    0,0
-  ]);
+  const centralStart=offset;let centralSize=0;central.forEach(c=>{chunks.push(c);centralSize+=c.length;});
+  const end=new Uint8Array([0x50,0x4b,0x05,0x06,0,0,0,0,...u16(files.length),...u16(files.length),...u32(centralSize),...u32(centralStart),0,0]);
   chunks.push(end);
-  return new Blob(chunks, { type:'application/zip' });
+  return new Blob(chunks,{type:'application/zip'});
 }
-
-function dataUrlToU8(dataUrl){
-  const base64 = dataUrl.split(',')[1] || '';
-  const bin = atob(base64);
-  const u8 = new Uint8Array(bin.length);
-  for(let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
-  return u8;
-}
+function dataUrlToU8(dataUrl){const base64=dataUrl.split(',')[1]||'';const bin=atob(base64);const u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);return u8;}
 
 async function downloadFolder(){
-  const data = exportLevel();
-  const id = 'level_' + Date.now();
-  const files = [];
-  const jsonU8 = new TextEncoder().encode(JSON.stringify(data, null, 2));
-  files.push({ name: id + '/level.json', data: jsonU8 });
-
-  if(state.customGrassDataUrl){
-    files.push({ name: id + '/grass.png', data: dataUrlToU8(state.customGrassDataUrl) });
+  const data=exportLevel();
+  const id='level_'+Date.now();
+  const files=[];
+  files.push({name:id+'/level.json',data:new TextEncoder().encode(JSON.stringify(data,null,2))});
+  if(state.customGrassDataUrl)files.push({name:id+'/grass.png',data:dataUrlToU8(state.customGrassDataUrl)});
+  if(state.musicDataUrl&&state.musicDataUrl.startsWith('data:')){
+    const ext=(state.musicFileName.split('.').pop()||'mp3').toLowerCase();
+    files.push({name:id+'/music.'+ext,data:dataUrlToU8(state.musicDataUrl)});
   }
-  if(state.music && state.music.startsWith('data:')){
-    const ext = (state.musicFileName.split('.').pop() || 'mp3').toLowerCase();
-    files.push({ name: id + '/music.' + ext, data: dataUrlToU8(state.music) });
+  if(state.iconDataUrl&&state.iconDataUrl.startsWith('data:')){
+    files.push({name:id+'/icon.png',data:dataUrlToU8(state.iconDataUrl)});
   }
-  const iconUrl = document.getElementById('metaIconPreview').src;
-  if(iconUrl && iconUrl.startsWith('data:')){
-    files.push({ name: id + '/icon.png', data: dataUrlToU8(iconUrl) });
-  }
-
-  const zip = await makeZip(files);
-  const url = URL.createObjectURL(zip);
-  const a = document.createElement('a'); a.href = url; a.download = id + '.zip'; a.click();
+  const zip=await makeZip(files);
+  const url=URL.createObjectURL(zip);
+  const a=document.createElement('a');a.href=url;a.download=id+'.zip';a.click();
   URL.revokeObjectURL(url);
-
-  try { localStorage.setItem('custom_level', JSON.stringify(data)); } catch(e){}
 }
+document.getElementById('downloadBtn').onclick=downloadFolder;
+document.getElementById('downloadBtn2').onclick=downloadFolder;
 
-document.getElementById('downloadBtn').onclick = downloadFolder;
-document.getElementById('downloadBtn2').onclick = downloadFolder;
-
-document.getElementById('clearBtn').onclick=()=>{
-  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++) state.cells[r][c]={tile:'grass1',zombie:null,obj:null};
-  renderBoard();
-};
-
+document.getElementById('clearBtn').onclick=()=>{for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)state.cells[r][c]={tile:'grass1',zombie:null,obj:null};renderBoard();};
 document.getElementById('loadBtn').onclick=()=>document.getElementById('loadFile').click();
-document.getElementById('loadFile').addEventListener('change', e=>{
-  const f=e.target.files && e.target.files[0]; if(!f) return;
-  const r=new FileReader();
-  r.onload=()=>{ try{ importLevel(JSON.parse(r.result)); }catch(err){ alert('Ошибка файла: '+err.message); } };
-  r.readAsText(f); e.target.value='';
-});
-
-document.getElementById('playBtn').onclick=()=>{
-  try { localStorage.setItem('custom_level', JSON.stringify(exportLevel())); } catch(e){}
-  alert('Уровень сохранён в localStorage как custom_level.');
-};
-
+document.getElementById('loadFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{importLevel(JSON.parse(r.result));}catch(err){alert('Ошибка файла: '+err.message);}};r.readAsText(f);e.target.value='';});
 document.getElementById('backBtn').onclick=()=>history.back();
 document.getElementById('fwdBtn').onclick=()=>history.forward();
-
 buildBoard();
 })();
 </script>
