@@ -74,7 +74,7 @@
 
 <div class="wrap">
   <div class="side">
-    <h3>Зомби на карте</h3>
+    <h3>Зомби на карте (типы в уровне)</h3>
     <div class="tool" id="zombieTools">
       <button data-z="normal">Обычный</button>
       <button data-z="cone">Конус</button>
@@ -83,14 +83,11 @@
       <button data-z="kamikaze">Камикадзе</button>
     </div>
 
-    <h3>Сколько каких зомби</h3>
-    <div class="zombie-counts">
-      <label>Обычные <input type="number" id="cnt_normal" value="10" min="0"></label>
-      <label>Конус <input type="number" id="cnt_cone" value="5" min="0"></label>
-      <label>Микро <input type="number" id="cnt_micro" value="2" min="0"></label>
-      <label>Гига <input type="number" id="cnt_giga" value="1" min="0"></label>
-      <label>Камикадзе <input type="number" id="cnt_kamikaze" value="1" min="0"></label>
+    <h3>Всего зомби за уровень</h3>
+    <div style="margin-top:4px">
+      <input type="number" id="totalZombies" value="10" min="0" style="width:100%;border:2px solid #000;border-radius:4px;padding:4px 6px;font-size:13px">
     </div>
+    <div class="small">Сколько всего зомби появится за уровень. Типы берутся из клеток выше.</div>
 
     <h3>Объекты</h3>
     <div class="tool" id="objectTools">
@@ -168,7 +165,8 @@ const state={
   title:'',desc:'',author:'',
   customGrassDataUrl:'',
   iconDataUrl:'',
-  zombieCounts:{normal:10,cone:5,micro:2,giga:1,kamikaze:1}
+  totalZombies:10,
+  zombieCounts:{normal:0,cone:0,micro:0,giga:0,kamikaze:0}
 };
 let selectedZombie=null,selectedObject=null,selectedTile='grass1';
 const TILE_IMG={grass1:'trava.webp',grass2:'trava2.webp'};
@@ -181,6 +179,16 @@ function makeCell(r,c){
   return d;
 }
 function buildBoard(){board.innerHTML='';for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)board.appendChild(makeCell(r,c));renderBoard();}
+
+function recountZombieTypes(){
+  const c={normal:0,cone:0,micro:0,giga:0,kamikaze:0};
+  for(let r=0;r<ROWS;r++)for(let col=0;col<COLS;col++){
+    const z=state.cells[r][col].zombie;
+    if(z && c[z]!==undefined) c[z]++;
+  }
+  state.zombieCounts=c;
+}
+
 function renderBoard(){
   const cells=board.querySelectorAll('.cell');let i=0;
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
@@ -191,6 +199,7 @@ function renderBoard(){
     if(st.zombie){const img=document.createElement('img');img.src=zombieImg(st.zombie);el.appendChild(img);const l=document.createElement('div');l.className='item-label';l.textContent=st.zombie;el.appendChild(l);}
     if(st.obj){const img=document.createElement('img');img.src=objImg(st.obj);el.appendChild(img);const l=document.createElement('div');l.className='item-label';l.textContent=st.obj;el.appendChild(l);}
   }
+  recountZombieTypes();
   applyLight();applyFog();
 }
 function zombieImg(z){return z==='cone'?'konys idet.gif':z==='micro'?'11285.gif':z==='giga'?'11289.gif':z==='kamikaze'?'11284.gif':'kvasake walk.gif';}
@@ -228,7 +237,7 @@ document.getElementById('timerVal').addEventListener('input',e=>state.timer=e.ta
 document.getElementById('zombieStart').addEventListener('input',e=>state.zombieStart=e.target.value);
 document.getElementById('guaranteed').addEventListener('change',e=>state.guaranteed=e.target.checked);
 document.getElementById('musicFile').addEventListener('input',e=>state.musicFileName=e.target.value);
-['normal','cone','micro','giga','kamikaze'].forEach(k=>{const el=document.getElementById('cnt_'+k);if(el)el.addEventListener('input',e=>state.zombieCounts[k]=+e.target.value||0);});
+document.getElementById('totalZombies').addEventListener('input',e=>{ state.totalZombies=+e.target.value||0; });
 
 const customGrassFile=document.getElementById('customGrassFile');
 document.getElementById('useCustomGrass').onclick=()=>{const f=customGrassFile.files&&customGrassFile.files[0];if(!f){alert('Выбери файл травы');return;}const r=new FileReader();r.onload=()=>{state.customGrassDataUrl=r.result;renderBoard();};r.readAsDataURL(f);};
@@ -256,6 +265,7 @@ document.getElementById('metaOk').onclick=()=>{
 };
 
 function exportLevel(){
+  recountZombieTypes();
   return {
     version:2,
     meta:{ title:state.title, desc:state.desc, author:state.author, icon:'icon.png' },
@@ -266,7 +276,8 @@ function exportLevel(){
       fogOpacity:state.fog,
       gradColor1:state.gradColor1,gradColor2:state.gradColor2,
       musicFileName: state.musicFileName || '',
-      zombieCounts: state.zombieCounts
+      zombieCounts: state.zombieCounts,
+      totalZombies: state.totalZombies
     },
     grid: state.cells.map(row=>row.map(c=>({
       tile: c.tile,
@@ -296,9 +307,10 @@ function importLevel(data){
     state.gradColor1=s.gradColor1||'#aaaaaa';
     state.gradColor2=s.gradColor2||'#444444';
     state.musicFileName=s.musicFileName||'';
-    state.zombieCounts=Object.assign(
-      {normal:10,cone:5,micro:2,giga:1,kamikaze:1},
-      s.zombieCounts||{}
+    state.totalZombies = s.totalZombies!=null ? s.totalZombies : 10;
+    state.zombieCounts = Object.assign(
+      {normal:0,cone:0,micro:0,giga:0,kamikaze:0},
+      s.zombieCounts || {}
     );
   }
   if(data.grid){
@@ -311,10 +323,7 @@ function importLevel(data){
       };
     }
   }
-  ['normal','cone','micro','giga','kamikaze'].forEach(k=>{
-    const el=document.getElementById('cnt_'+k);
-    if(el) el.value=state.zombieCounts[k]||0;
-  });
+  document.getElementById('totalZombies').value = state.totalZombies;
   renderBoard();
 }
 
@@ -342,32 +351,20 @@ async function downloadFolder(){
   const data=exportLevel();
   const id='level_'+Date.now();
   const files=[];
-
-  files.push({
-    name: id + '/level.json',
-    data: new TextEncoder().encode(JSON.stringify(data, null, 2))
-  });
-
-  if(state.customGrassDataUrl){
-    files.push({ name: id + '/grass.png', data: dataUrlToU8(state.customGrassDataUrl) });
+  files.push({name:id+'/level.json',data:new TextEncoder().encode(JSON.stringify(data,null,2))});
+  if(state.customGrassDataUrl)files.push({name:id+'/grass.png',data:dataUrlToU8(state.customGrassDataUrl)});
+  if(state.musicDataUrl&&state.musicDataUrl.startsWith('data:')){
+    const ext=(state.musicFileName.split('.').pop()||'mp3').toLowerCase();
+    files.push({name:id+'/music.'+ext,data:dataUrlToU8(state.musicDataUrl)});
   }
-  if(state.musicDataUrl && state.musicDataUrl.startsWith('data:')){
-    const ext = (state.musicFileName.split('.').pop() || 'mp3').toLowerCase();
-    files.push({ name: id + '/music.' + ext, data: dataUrlToU8(state.musicDataUrl) });
+  if(state.iconDataUrl&&state.iconDataUrl.startsWith('data:')){
+    files.push({name:id+'/icon.png',data:dataUrlToU8(state.iconDataUrl)});
   }
-  if(state.iconDataUrl && state.iconDataUrl.startsWith('data:')){
-    files.push({ name: id + '/icon.png', data: dataUrlToU8(state.iconDataUrl) });
-  }
-
   const zip=await makeZip(files);
   const url=URL.createObjectURL(zip);
-  const a=document.createElement('a');
-  a.href=url;
-  a.download=id+'.zip';
-  a.click();
+  const a=document.createElement('a');a.href=url;a.download=id+'.zip';a.click();
   URL.revokeObjectURL(url);
 }
-
 document.getElementById('downloadBtn').onclick=downloadFolder;
 document.getElementById('downloadBtn2').onclick=downloadFolder;
 
