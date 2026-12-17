@@ -1,335 +1,544 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Plants vs Moderators</title>
-    <link rel="icon" type="image/png" href="loil.png">
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
-        html, body { width: 100%; height: 100%; overflow: hidden; }
-        body { background: #000; display: flex; justify-content: center; align-items: center; font-family: 'Arial', sans-serif; position: fixed; inset: 0; touch-action: none; overscroll-behavior: none; }
-        .game-wrapper { width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-        .game-container { width: 1280px; height: 800px; position: relative; display: flex; flex-direction: column; background: #5b8c4e; border: 4px solid #000; box-shadow: 0 0 30px rgba(0,0,0,0.8); overflow: hidden; transform-origin: center center; transform: scale(var(--game-scale, 1)); flex-shrink: 0; touch-action: none; will-change: transform; }
-
-        .loading-screen { position: absolute; inset: 0; z-index: 6000; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.6s ease; }
-        .loading-screen.hidden { opacity: 0; pointer-events: none; }
-        .loading-video { width: 400px; max-width: 80%; height: auto; border-radius: 8px; pointer-events: none; }
-        .loading-progress { margin-top: 24px; color: #000; font-size: 20px; font-weight: 700; }
-        .loading-file { margin-top: 8px; color: #333; font-size: 13px; font-weight: 600; max-width: 80%; text-align: center; min-height: 18px; word-break: break-all; }
-        .loading-bar-wrap { position: relative; width: 600px; max-width: 80%; height: 40px; margin-top: 16px; background: #e0e0e0; border: 3px solid #000; border-radius: 6px; }
-        .loading-bar-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: linear-gradient(#8cd44a, #4c9a1c); border-radius: 3px; transition: width 0.2s linear; }
-        .loading-zombie { position: absolute; top: 50%; left: 0%; width: 64px; height: 64px; object-fit: contain; transform: translate(-50%, -60%); transition: left 0.2s linear; pointer-events: none; z-index: 2; }
-
-        .splash-screen { position: absolute; inset: 0; z-index: 5500; background: #000; display: flex; align-items: center; justify-content: center; transition: opacity 0.8s ease; pointer-events: none; }
-        .splash-screen.hidden { opacity: 0; }
-        .splash-logo { width: 280px; }
-
-        .menu-overlay { position: absolute; inset: 0; z-index: 4500; background: #0a0a0a; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-        .menu-overlay.hidden { opacity: 0; pointer-events: none; }
-        .menu-bg { position: absolute; inset: 0; background-image: url('фон1.png'); background-size: cover; background-position: center; opacity: 0.95; }
-        .menu-content { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; max-width: 500px; padding: 20px; }
-        .start-btn { width: 360px; max-width: 80vw; cursor: pointer; transition: transform 0.15s ease; background: transparent; border: none; padding: 0; }
-        .start-btn:hover { transform: scale(1.05); }
-        .shop-buttons-row { display: flex; flex-direction: row; gap: 20px; align-items: center; justify-content: center; width: 100%; }
-        .shop-btn { width: 180px; max-width: 55vw; cursor: pointer; transition: transform 0.15s ease; }
-        .shop-btn:hover { transform: scale(1.05); }
-
-        .pause-btn { position: absolute; top: 12px; right: 12px; z-index: 3000; width: 54px; height: 54px; cursor: pointer; background: none; border: none; }
-        .pause-btn img { width: 100%; height: 100%; object-fit: contain; }
-        .zoom-controls { position: absolute; top: 70px; right: 12px; z-index: 3000; display: flex; flex-direction: column; gap: 5px; }
-        .zoom-btn { width: 44px; height: 44px; background: rgba(0,0,0,0.5); border: 2px solid rgba(255,255,255,0.3); border-radius: 50%; color: #fff; font-size: 24px; font-weight: bold; cursor: pointer; }
-
-        .pause-menu { position: absolute; inset: 0; z-index: 5200; display: none; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.6); }
-        .pause-menu.open { display: flex; }
-        .pause-menu-bg { position: absolute; inset: 0; background-image: url('фонменю.png'); background-size: contain; background-position: center; background-repeat: no-repeat; z-index: 1; }
-        .pause-menu-content { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 15px; max-width: 350px; }
-        .pause-menu-item { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 100%; }
-        .pause-menu-label { color: #fff; font-size: 16px; font-weight: bold; text-shadow: 1px 1px 2px #000; text-transform: uppercase; }
-        .pause-menu-btn { width: 100%; max-width: 250px; cursor: pointer; background: none; border: none; padding: 0; }
-        .pause-menu-btn img { width: 100%; max-height: 60px; object-fit: contain; display: block; }
-
-        .top-bar { position: relative; display: flex; align-items: flex-start; height: 82px; background: linear-gradient(rgba(100,35,10,0.18), rgba(55,20,5,0.25)), #8b3f16; border: 3px solid #321506; border-bottom: 4px solid #281005; flex-shrink: 0; z-index: 100; }
-        .sun-meter { position: relative; width: 74px; height: 82px; display: flex; flex-direction: column; align-items: center; margin-left: 5px; z-index: 2; }
-        .sun-orb { position: relative; width: 58px; height: 58px; margin-top: -3px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: radial-gradient(circle at 50% 45%, #fffde7 0%, #fff700 18%, #ffd000 40%, #e86b00 65%, #672000 100%); border: 3px solid #3b1605; }
-        .sun-orb img { width: 48px; height: 48px; object-fit: contain; }
-        .sun-count-wrapper { position: absolute; top: 61px; left: 8px; width: 55px; height: 22px; display: flex; justify-content: center; align-items: center; background: #f5ead2; border: 2px solid #4b2814; border-radius: 4px; }
-        .sun-count-wrapper span { font-size: 17px; font-weight: 900; color: #25160c; }
-        .seed-bank { display: flex; gap: 3px; margin-left: 2px; height: 76px; background: url('three.png') center/cover no-repeat, #7a4a1e; border: 2px solid #3a1e0a; border-radius: 6px; padding: 0 4px; }
-        .seed { position: relative; width: 50px; height: 68px; margin-top: 5px; display: flex; flex-direction: column; align-items: center; cursor: pointer; background: linear-gradient(135deg, #e9e0b5 0%, #cfc28b 50%, #a99a65 100%); border: 2px solid #301a0c; border-radius: 3px; }
-        .seed.selected { border: 3px solid #fff200; }
-        .seed.disabled { opacity: 0.48; filter: grayscale(0.8); pointer-events: none; }
-        .seed-cooldown { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.55); height: 0%; pointer-events: none; transition: height 0.1s linear; }
-        .seed img { width: 43px; height: 43px; object-fit: contain; margin-top: 4px; }
-        .seed .cost { position: absolute; bottom: 0; left: 0; right: 0; height: 17px; display: flex; justify-content: center; align-items: center; background: #eee4c3; border-top: 1px solid #6b542d; font-size: 12px; font-weight: 900; color: #21150b; }
-
-        .lawn-container { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; padding: 12px; overflow: hidden; }
-        .lawn { display: grid; grid-template-rows: repeat(5, 1fr); width: 100%; height: 100%; max-width: 1200px; }
-        .row { display: grid; grid-template-columns: repeat(9, 1fr); position: relative; }
-        .cell { display: flex; align-items: center; justify-content: center; position: relative; cursor: pointer; background-size: cover; background-position: center; aspect-ratio: 1; }
-        .cell.occupied { cursor: not-allowed; }
-
-        .plant { width: 80%; height: 80%; object-fit: contain; position: absolute; z-index: 5; pointer-events: none; top: 50%; left: 50%; transform: translate(-50%, -50%); }
-        .plant.ushlepok { width: 95%; height: 95%; }
-        .plant.flash-white { filter: brightness(2); }
-        .plant.sun-flash { filter: brightness(1.8); }
-        .plant.egg-black { filter: brightness(0.15); }
-        .plant.mina { width: 60%; height: 60%; }
-        .plant.mina-sleep { filter: brightness(0.85); }
-
-        .explosion { position: absolute; width: 140px; height: 140px; object-fit: contain; z-index: 20; pointer-events: none; transform: translate(-50%, -50%); animation: boomFade 0.8s ease-out forwards; }
-        @keyframes boomFade { 0% { opacity: 1; transform: translate(-50%, -50%) scale(0.6); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.4); } }
-
-        .zombie { position: absolute; width: 100px; height: 115px; object-fit: contain; z-index: 7; pointer-events: none; image-rendering: pixelated; }
-        .zombie.flash-white { filter: brightness(2); }
-        .projectile { position: absolute; width: 28px; height: 28px; object-fit: contain; z-index: 6; pointer-events: none; }
-        .mower { position: absolute; width: 70px; height: 60px; object-fit: contain; z-index: 9; pointer-events: none; left: -15px; bottom: 5px; }
-
-        .sun { position: absolute; width: 40px; height: 40px; z-index: 12; cursor: pointer; pointer-events: auto; transition: transform 0.15s, opacity 0.5s ease; }
-        .sun:hover { transform: scale(1.15); }
-        .particle { position: absolute; width: 32px; height: 32px; object-fit: contain; pointer-events: none; z-index: 15; animation: particleFade 0.8s ease-out forwards; }
-        @keyframes particleFade { 0% { transform: translate(0, 0) scale(1); opacity: 1; } 100% { transform: translate(var(--tx), var(--ty)) scale(0.2); opacity: 0; } }
-        .sun-fade-out { animation: sunFadeOut 0.5s ease forwards; }
-        @keyframes sunFadeOut { 0% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(0.5); } }
-
-        .game-over-screen { position: absolute; inset: 0; z-index: 4000; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; cursor: pointer; }
-        .game-over-screen.hidden { display: none; }
-        .game-over-img { width: 100%; height: 80%; object-fit: contain; }
-
-        .progress-container { position: absolute; bottom: 10px; right: 10px; width: 200px; height: 20px; background: #222; border: 2px solid #000; border-radius: 10px; display: none; z-index: 50; }
-        .progress-bar { position: absolute; right: 0; top: 0; bottom: 0; width: 0%; background: #d40000; border-radius: 8px; }
-        .progress-head { position: absolute; top: 50%; right: 0%; width: 30px; height: 30px; transform: translate(50%, -50%); z-index: 2; }
-
-        .tutorial-overlay { position: absolute; inset: 0; z-index: 5000; display: none; pointer-events: none; }
-        .tutorial-overlay.open { display: block; }
-        .tutorial-zheka { position: absolute; right: 20px; bottom: 20px; width: 400px; height: 500px; object-fit: contain; object-position: bottom right; z-index: 5050; }
-        .tutorial-speech { position: absolute; right: 20px; bottom: 480px; width: 420px; min-height: 100px; background: #fff; color: #2a2e3d; border: 4px solid #66c4ce; border-radius: 16px; padding: 20px 24px; font-weight: 600; font-size: 17px; z-index: 5100; pointer-events: auto; }
-        .tutorial-speech-close { position: absolute; top: 10px; right: 10px; width: 28px; height: 28px; background: #fff; border: 3px solid #66c4ce; border-radius: 50%; color: #66c4ce; font-size: 18px; font-weight: bold; cursor: pointer; }
-        .tutorial-speech-next { align-self: flex-end; margin-top: 15px; padding: 8px 20px; background: #fff; border: 3px solid #66c4ce; border-radius: 8px; color: #2a2e3d; font-size: 16px; font-weight: bold; cursor: pointer; }
-        .tutorial-speech-text { padding-right: 20px; margin-bottom: 10px; }
-
-        .account-widget { position: absolute; top: 16px; left: 16px; z-index: 1200; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; pointer-events: auto; }
-        .account-avatar-wrap { position: relative; }
-        .account-avatar { width: 64px; height: 64px; object-fit: cover; border: 3px solid #000; background: #222; display: block; }
-        .account-avatar-edit { position: absolute; right: -4px; bottom: -4px; width: 20px; height: 20px; background: #fff; color: #000; font-size: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; border: 2px solid #000; font-weight: 900; }
-        .account-nick { max-width: 120px; color: #fff; font-weight: 700; font-size: 13px; text-align: left; background: none; padding: 0; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-bottom: 1px dashed rgba(255,255,255,0.5); }
-        .account-coins { display: flex; align-items: center; gap: 4px; color: #fff; font-weight: 700; font-size: 13px; }
-        .account-coins img { width: 16px; height: 16px; object-fit: contain; }
-
-        .shop-page { position: absolute; inset: 0; z-index: 3500; display: none; flex-direction: column; background: #ffffff; }
-        .shop-page.open { display: flex; }
-        .shop-page-bg { position: absolute; inset: 0; background: #ffffff; z-index: 0; }
-        .shop-page-header { position: relative; z-index: 10; display: flex; align-items: center; justify-content: flex-start; padding: 10px 16px; background: #ffffff; border-bottom: 3px solid #0d1528; }
-        .shop-page-back { background: transparent; border: none; padding: 0; cursor: pointer; display: block; z-index: 10; pointer-events: auto; }
-        .shop-page-back img { height: 40px; width: auto; display: block; }
-        .shop-page-coins { display: flex; align-items: center; gap: 6px; color: #0d1528; font-weight: 900; font-size: 18px; margin-left: 20px; }
-        .shop-page-coins img { width: 24px; height: 24px; object-fit: contain; }
-        .shop-page-body { position: relative; z-index: 2; flex: 1; padding: 16px; overflow: hidden; }
-        .shop-bank { position: absolute; top: 16px; left: 16px; bottom: 16px; right: 540px; padding: 16px; overflow-y: auto; }
-        .shop-grid { display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); gap: 24px; width: 100%; height: 100%; justify-items: center; align-items: center; }
-        .shop-slot { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; background: transparent; border: none; cursor: pointer; width: 100%; max-width: 320px; height: 100%; max-height: 400px; }
-        .shop-slot:nth-child(1) { transform: rotate(-2.5deg); }
-        .shop-slot:nth-child(2) { transform: rotate(1.5deg); }
-        .shop-slot:nth-child(3) { transform: rotate(2.8deg); }
-        .shop-slot:nth-child(4) { transform: rotate(-1.2deg); }
-        .shop-slot:hover { filter: brightness(1.06); }
-        .shop-slot.bought { filter: grayscale(0.6); opacity: 0.85; }
-        .shop-slot.cant { filter: brightness(0.85); }
-        .shop-slot-name { display: none; }
-        .shop-slot-img { width: 100%; height: 100%; max-height: 280px; aspect-ratio: 3 / 4; object-fit: contain; display: block; pointer-events: none; }
-        .shop-slot-sold { position: absolute; top: 40%; left: 0; right: 0; text-align: center; color: #d40000; font-weight: 900; font-size: 18px; text-shadow: 0 2px 2px #fff; transform: rotate(-12deg); pointer-events: none; z-index: 3; }
-        .shop-slot-tag { height: 26px; display: flex; justify-content: center; align-items: center; gap: 4px; font-size: 15px; font-weight: 900; color: #21150b; text-shadow: 0 1px #fff; flex-shrink: 0; background: #eee4c3; border: 2px solid #301a0c; border-radius: 6px; margin-top: 4px; }
-        .shop-slot-tag img { width: 18px; height: 18px; }
-        .shop-detail-buy { height: 32px; font-weight: 900; font-size: 13px; background: #8cd44a; border: 2px solid #301a0c; border-radius: 6px; cursor: pointer; flex-shrink: 0; margin-top: 4px; }
-        .shop-detail-buy:disabled { background: #999; cursor: not-allowed; }
-        .shop-zheka-col { position: absolute; right: 0; bottom: 0; z-index: 3; width: 600px; height: 720px; max-width: 50vw; max-height: 90vh; display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-end; pointer-events: auto; }
-        .shop-speech { position: relative; background: #ffffff; color: #2a2e3d; border: 4px solid #66c4ce; border-radius: 16px; padding: 20px 24px; font-weight: 600; font-size: 17px; line-height: 1.4; text-align: left; margin-bottom: 20px; margin-right: 20px; max-width: 90%; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
-        .shop-speech::after { content: ""; position: absolute; bottom: -14px; right: 40px; border-width: 14px 14px 0; border-style: solid; border-color: #66c4ce transparent transparent transparent; }
-        .shop-speech::before { content: ""; position: absolute; bottom: -9px; right: 44px; border-width: 10px 10px 0; border-style: solid; border-color: #ffffff transparent transparent transparent; z-index: 1; }
-        .shop-zheka { width: 100%; height: 100%; max-width: 100%; max-height: 100%; cursor: pointer; object-fit: contain; object-position: bottom right; image-rendering: pixelated; }
-
-        .shop2-page { position: absolute; inset: 0; z-index: 3500; display: none; flex-direction: column; background: #fff8e7; }
-        .shop2-page.open { display: flex; }
-        .shop2-page-bg { position: absolute; inset: 0; background: #fff8e7; z-index: 0; }
-        .shop2-page-header { position: relative; z-index: 10; display: flex; align-items: center; padding: 10px 16px; background: #fff8e7; border-bottom: 3px solid #0d1528; }
-        .shop2-page-back { background: transparent; border: none; padding: 0; cursor: pointer; display: block; z-index: 10; pointer-events: auto; }
-        .shop2-page-back img { height: 40px; width: auto; display: block; }
-        .shop2-page-coins { display: flex; align-items: center; gap: 6px; color: #0d1528; font-weight: 900; font-size: 18px; margin-left: 20px; }
-        .shop2-page-coins img { width: 24px; height: 24px; object-fit: contain; }
-        .shop2-page-body { position: relative; z-index: 2; flex: 1; padding: 16px; overflow: hidden; }
-        .shop2-bank { position: absolute; top: 16px; left: 16px; bottom: 16px; right: 540px; padding: 16px; overflow-y: auto; }
-        .shop2-plant-selector { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
-        .shop2-selector-label { font-weight: 900; color: #2a2e3d; font-size: 14px; }
-        .shop2-plant-btn { padding: 6px 12px; background: #eee4c3; border: 2px solid #301a0c; border-radius: 6px; font-weight: 900; cursor: pointer; font-size: 13px; }
-        .shop2-plant-btn.selected { background: #8cd44a; border-color: #2a5a0c; }
-        .shop-slot-count { font-weight: 900; font-size: 13px; color: #21150b; text-shadow: 0 1px #fff; margin-top: 2px; }
-        .shop2-zheka-col { position: absolute; right: 0; bottom: 0; z-index: 3; width: 600px; height: 720px; max-width: 50vw; max-height: 90vh; display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-end; pointer-events: auto; }
-        .shop2-speech { position: relative; background: #ffffff; color: #2a2e3d; border: 4px solid #000; border-radius: 16px; padding: 20px 24px; font-weight: 600; font-size: 17px; line-height: 1.4; text-align: left; margin-bottom: 20px; margin-right: 20px; max-width: 90%; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
-        .shop2-speech::after { content: ""; position: absolute; bottom: -14px; right: 40px; border-width: 14px 14px 0; border-style: solid; border-color: #000 transparent transparent transparent; }
-        .shop2-speech::before { content: ""; position: absolute; bottom: -9px; right: 44px; border-width: 10px 10px 0; border-style: solid; border-color: #ffffff transparent transparent transparent; z-index: 1; }
-        .shop2-zheka { width: 100%; height: 100%; max-width: 100%; max-height: 100%; cursor: pointer; object-fit: contain; object-position: bottom right; }
-
-        #bottomBar { position: absolute; left: 0; right: 0; bottom: 0; height: 44px; display: flex; align-items: center; justify-content: flex-start; padding: 0 12px; background: rgba(0,0,0,0.55); color: #fff; font-weight: 900; font-size: 16px; z-index: 400; pointer-events: auto; }
-        #bottomBar img { width: 22px; height: 22px; object-fit: contain; }
-
-        #nightOverlay { position: absolute; inset: 0; z-index: 250; pointer-events: none; background: linear-gradient(180deg, rgba(8,16,48,0.55) 0%, rgba(8,16,48,0.35) 50%, rgba(8,16,48,0.55) 100%); opacity: 0; transition: opacity 2s ease; mix-blend-mode: multiply; }
-        #nightOverlay.active { opacity: 1; }
-        #hawaiiOverlay { position: absolute; inset: 0; z-index: 240; pointer-events: none; background: linear-gradient(180deg, rgba(160,32,240,0.45) 0%, rgba(255,215,0,0.35) 50%, rgba(160,32,240,0.45) 100%); opacity: 0; transition: opacity 1.5s ease; mix-blend-mode: multiply; }
-        #hawaiiOverlay.active { opacity: 1; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Map Create — редактор уровней</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;user-select:none}
+  body{background:#1d1f22;color:#e8e8e8;font-family:Arial,sans-serif;overflow:hidden}
+  .top{display:flex;align-items:center;gap:8px;padding:8px 14px;background:#2a2d31;border-bottom:2px solid #000;flex-wrap:wrap}
+  .top button,.top select,.top input[type=text],.top input[type=file]{background:#3a3e44;color:#fff;border:2px solid #000;border-radius:6px;padding:5px 9px;font-weight:700;cursor:pointer;font-size:12px}
+  .top input[type=text]{cursor:text;min-width:110px}
+  .top label{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700}
+  .top .download-btn{background:#8cd44a;color:#000;border:3px solid #000;padding:8px 18px;font-size:14px;font-weight:900;margin-left:auto;box-shadow:0 2px 0 #000}
+  .top .download-btn:hover{filter:brightness(1.1)}
+  .wrap{display:flex;height:calc(100vh - 60px)}
+  .side{width:280px;background:#24272b;border-right:2px solid #000;padding:10px;overflow:auto}
+  .side h3{font-size:13px;margin:10px 0 5px;color:#9ad0ff}
+  .tool{display:flex;flex-wrap:wrap;gap:5px}
+  .tool button{background:#34383e;border:2px solid #000;border-radius:6px;color:#fff;padding:5px 7px;font-size:11px;font-weight:700;cursor:pointer}
+  .tool button.active{background:#4c9a1c;border-color:#fff}
+  .main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#15171a;position:relative;overflow:hidden}
+  .board{position:relative;display:grid;grid-template-columns:repeat(9,80px);grid-template-rows:repeat(5,80px);border:4px solid #000;background:#5b8c4e}
+  .cell{position:relative;border:1px solid rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;cursor:pointer;background-size:cover;background-position:center}
+  .cell:hover{filter:brightness(1.15)}
+  .cell img{max-width:80%;max-height:80%;pointer-events:none}
+  .cell .item-label{position:absolute;bottom:1px;left:1px;font-size:9px;background:rgba(0,0,0,.6);padding:0 3px;border-radius:3px;color:#fff;pointer-events:none}
+  .bottom{display:flex;gap:8px;padding:6px 14px;background:#2a2d31;border-top:2px solid #000;flex-wrap:wrap}
+  .bottom button{background:#3a3e44;color:#fff;border:2px solid #000;border-radius:6px;padding:7px 12px;font-weight:800;cursor:pointer;font-size:12px}
+  .bottom .download-btn{background:#8cd44a;color:#000}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:9999}
+  .modal.open{display:flex}
+  .modal-box{width:min(560px,94vw);background:#f4f1e8;color:#1a1a1a;border:4px solid #000;border-radius:12px;padding:16px;font-family:Arial,sans-serif;max-height:90vh;overflow:auto}
+  .modal-box h2{font-size:18px;margin-bottom:10px}
+  .modal-row{display:flex;gap:10px;align-items:center;margin:8px 0}
+  .modal-row img{width:72px;height:72px;object-fit:contain;border:2px solid #000;background:#fff}
+  .modal-row input,.modal-box textarea{width:100%;border:2px solid #000;border-radius:6px;padding:6px 8px;font-size:13px}
+  .modal-box textarea{height:70px;resize:none}
+  .modal-btns{display:flex;justify-content:space-between;margin-top:12px}
+  .modal-btns button{width:48%;padding:9px;font-size:16px;font-weight:900;border:3px solid #000;border-radius:8px;cursor:pointer}
+  .ok{background:#8cd44a}.no{background:#d40000;color:#fff}
+  .hint{position:absolute;left:12px;bottom:8px;font-size:11px;color:#9aa}
+  .tile-palette{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}
+  .tile-palette button{background:#34383e;border:2px solid #000;border-radius:6px;color:#fff;padding:5px;font-size:11px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:5px}
+  .tile-palette button.active{background:#4c9a1c;border-color:#fff}
+  .tile-palette img{width:24px;height:24px;object-fit:contain}
+  .fog-slider{display:flex;align-items:center;gap:6px;font-size:12px;margin-top:6px}
+  .fog-slider input{width:90px}
+  #previewFog{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .2s}
+  .gradient-row{display:flex;align-items:center;gap:6px;font-size:12px;margin-top:6px}
+  .gradient-row input[type=color]{width:34px;height:28px;border:2px solid #000;border-radius:4px;padding:0;background:none}
+  .zombie-counts{display:grid;grid-template-columns:1fr 60px;gap:4px;font-size:12px;margin-top:6px}
+  .zombie-counts label{display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .zombie-counts input{width:60px;border:2px solid #000;border-radius:4px;padding:2px 4px;font-size:12px}
+  .file-row{display:flex;align-items:center;gap:6px;font-size:12px;margin-top:6px}
+  .file-row input[type=file]{font-size:11px;max-width:170px}
+  .small{font-size:11px;color:#9aa;margin-top:4px}
+</style>
 </head>
 <body>
-<div class="game-wrapper">
-<div class="game-container" id="gameContainer">
-    <div class="game-over-screen hidden" id="gameOverScreen">
-        <img class="game-over-img" src="screen.png" alt="Game Over">
-    </div>
 
-    <div class="loading-screen" id="loadingScreen">
-        <video class="loading-video" id="loadingVideo" src="hype.webm" autoplay loop muted playsinline></video>
-        <div class="loading-progress" id="loadingProgress">0 / 0</div>
-        <div class="loading-bar-wrap">
-            <div class="loading-bar-fill" id="loadingBarFill"></div>
-            <img class="loading-zombie" id="loadingZombie" src="kvasake walk.gif" alt="">
-        </div>
-        <div class="loading-file" id="loadingFile">Подготовка…</div>
-    </div>
-
-    <div class="pause-btn" id="pauseBtn" title="Пауза"><img src="пауза.png" alt="Пауза"></div>
-    <div class="zoom-controls">
-        <button class="zoom-btn" id="zoomIn">+</button>
-        <button class="zoom-btn" id="zoomOut">-</button>
-    </div>
-
-    <div class="splash-screen hidden" id="splashScreen">
-        <img class="splash-logo" src="ддщ.webp" alt="Студия">
-    </div>
-
-    <div class="menu-overlay hidden" id="menuOverlay">
-        <div class="menu-bg"></div>
-        <div class="menu-content">
-            <img class="start-btn" src="играть.png" alt="Старт" id="startBtn">
-            <div class="shop-buttons-row">
-                <img class="shop-btn" src="shop1 button.png" alt="Магазин" id="shopBtn">
-                <img class="shop-btn" src="э.png" alt="Эчпочмак" id="shop2Btn" style="display: none;">
-            </div>
-            <button id="resetProgressBtn" style="background:#d40000;color:#fff;padding:10px;border:2px solid #000;border-radius:6px;font-weight:bold;cursor:pointer;margin-top:20px;display:none;">СБРОСИТЬ ПРОГРЕСС</button>
-        </div>
-    </div>
-
-    <div class="tutorial-overlay" id="tutorialOverlay">
-        <img class="tutorial-zheka" src="10317.gif" alt="Жека">
-        <div class="tutorial-speech" id="tutorialSpeech">
-            <button class="tutorial-speech-close" id="tutorialSpeechClose">×</button>
-            <div class="tutorial-speech-text" id="tutorialSpeechText"></div>
-            <button class="tutorial-speech-next" id="tutorialSpeechNext">Дальше</button>
-        </div>
-    </div>
-
-    <div class="shop-page" id="shopPage">
-        <div class="shop-page-bg"></div>
-        <div class="shop-page-header">
-            <button class="shop-page-back" id="shopBackBtn">
-                <img src="exit.png" alt="Выход">
-            </button>
-            <div class="shop-page-coins">
-                <img src="gifmoney.png" alt="">
-                <span id="shopCoins">0</span>
-            </div>
-        </div>
-        <div class="shop-page-body">
-            <div class="shop-bank" id="shopBank"></div>
-            <div class="shop-zheka-col">
-                <div class="shop-speech" id="shopSpeech">
-                    <div class="tutorial-speech-text" id="shopSpeechText"></div>
-                    <button class="tutorial-speech-next" id="shopSpeechNext" style="display: none;">Дальше</button>
-                </div>
-                <img class="shop-zheka" id="shopZheka" src="10317.gif" alt="Жека">
-            </div>
-        </div>
-    </div>
-
-    <div class="shop2-page" id="shop2Page">
-        <div class="shop2-page-bg"></div>
-        <div class="shop2-page-header">
-            <button class="shop2-page-back" id="shop2BackBtn">
-                <img src="exit.png" alt="Выход">
-            </button>
-            <div class="shop2-page-coins">
-                <img src="gifmoney.png" alt="">
-                <span id="shop2Coins">0</span>
-            </div>
-        </div>
-        <div class="shop2-page-body">
-            <div class="shop2-bank" id="shop2Bank"></div>
-            <div class="shop2-zheka-col">
-                <div class="shop2-speech" id="shop2Speech">
-                    <div class="tutorial-speech-text" id="shop2SpeechText"></div>
-                </div>
-                <img class="shop2-zheka" id="shop2Echpochmak" src="эчпочмак.gif" alt="Эчпочмак">
-            </div>
-        </div>
-    </div>
-
-    <div class="top-bar">
-        <div class="sun-meter">
-            <div class="sun-orb"><img src="https://cdn-icons-png.flaticon.com/512/2720/2720081.png" alt="Солнце"></div>
-            <div class="sun-count-wrapper"><span id="sunCount">150</span></div>
-        </div>
-        <div class="seed-bank" id="seedBank"></div>
-    </div>
-    <div class="lawn-container">
-        <div class="lawn" id="lawn"></div>
-        <div class="tools-panel" id="toolsPanel"></div>
-    </div>
-
-    <div class="progress-container" id="progressContainer">
-        <div class="progress-bar" id="progressBar"></div>
-        <img class="progress-head" id="progressHead" src="loil.png" alt="Head">
-    </div>
-
-    <div class="pause-menu" id="pauseMenu">
-        <div class="pause-menu-bg"></div>
-        <div class="pause-menu-content">
-            <button class="pause-menu-btn" id="resumeBtn"><img src="exit.png" alt="Продолжить"></button>
-            <div class="pause-menu-item">
-                <span class="pause-menu-label">МУЗЫКА</span>
-                <button class="pause-menu-btn" id="musicToggleBtn"><img id="musicToggleImg" src="дада.png" alt="Музыка"></button>
-            </div>
-            <div class="pause-menu-item">
-                <span class="pause-menu-label">ЗВУКИ</span>
-                <button class="pause-menu-btn" id="soundToggleBtn"><img id="soundToggleImg" src="дада.png" alt="Звуки"></button>
-            </div>
-            <button class="pause-menu-btn" id="resetProgressBtnPause" style="margin-top:10px;"><img src="сброс.png" alt="Сброс прогресса"></button>
-        </div>
-    </div>
-
-    <div id="nightOverlay"></div>
-    <div id="hawaiiOverlay"></div>
+<div class="top">
+  <button id="backBtn">←</button>
+  <button id="fwdBtn">→</button>
+  <label><input type="checkbox" id="modeDayNight"> День/Ночь</label>
+  <label><input type="checkbox" id="modeDayOnly"> Только день</label>
+  <label><input type="checkbox" id="modeNightOnly"> Только ночь</label>
+  <label>Таймер <input type="text" id="timerVal" value="00:00" style="width:70px"></label>
+  <label>Старт зомби <input type="text" id="zombieStart" value="00:00" style="width:70px"></label>
+  <label><input type="checkbox" id="guaranteed"> Гарант</label>
+  <label>Музыка <input type="text" id="musicFile" placeholder="своя.mp3" style="width:120px"></label>
+  <img src="mp3.png" alt="mp3" style="width:28px;height:28px;object-fit:contain" onerror="this.style.display='none'">
+  <button id="downloadBtn" class="download-btn">⬇ Скачать папку уровня</button>
 </div>
-</div>
-<img class="ghost-plant" id="ghostPlant" style="display: none;" alt="">
 
-<script src="base.js"></script>
-<script src="plants.js"></script>
-<script src="zombies.js"></script>
-<script src="shekafraza.js"></script>
-<script src="account.js"></script>
-<script src="tickets.js"></script>
-<script src="shop.js"></script>
-<script src="shop2.js"></script>
-<script src="tutorial.js"></script>
-<script src="locations.js"></script>
+<div class="wrap">
+  <div class="side">
+    <h3>Зомби на карте (клик по клетке)</h3>
+    <div class="tool" id="zombieTools">
+      <button data-z="normal">Обычный</button>
+      <button data-z="cone">Конус</button>
+      <button data-z="micro">Микро</button>
+      <button data-z="giga">Гига</button>
+      <button data-z="kamikaze">Камикадзе</button>
+    </div>
+
+    <h3>Сколько каких зомби в уровне</h3>
+    <div class="zombie-counts">
+      <label>Обычные <input type="number" id="cnt_normal" value="10" min="0"></label>
+      <label>Конус <input type="number" id="cnt_cone" value="5" min="0"></label>
+      <label>Микро <input type="number" id="cnt_micro" value="2" min="0"></label>
+      <label>Гига <input type="number" id="cnt_giga" value="1" min="0"></label>
+      <label>Камикадзе <input type="number" id="cnt_kamikaze" value="1" min="0"></label>
+    </div>
+
+    <h3>Объекты (клик по клетке)</h3>
+    <div class="tool" id="objectTools">
+      <button data-o="mower">Газонокосилка</button>
+      <button data-o="pot">Горшки</button>
+    </div>
+
+    <h3>Трава / плитки</h3>
+    <div class="tile-palette" id="tilePalette">
+      <button data-t="grass1"><img src="trava.webp" onerror="this.remove()"> Трава 1</button>
+      <button data-t="grass2"><img src="trava2.webp" onerror="this.remove()"> Трава 2</button>
+    </div>
+    <div class="file-row">
+      <input type="file" id="customGrassFile" accept="image/*">
+      <button id="useCustomGrass">Применить траву</button>
+    </div>
+    <div class="small">Загрузи свою картинку травы — она заменит «Траву 1».</div>
+
+    <h3>Освещение / погода</h3>
+    <div class="tool">
+      <button id="sunBtn"><img src="sun.png" style="width:16px;height:16px;vertical-align:middle" onerror="this.style.display='none'"> День</button>
+      <button id="moonBtn"><img src="luna.png" style="width:16px;height:16px;vertical-align:middle" onerror="this.style.display='none'"> Ночь</button>
+      <button id="fogBtn"><img src="tuman.png" style="width:16px;height:16px;vertical-align:middle" onerror="this.style.display='none'"> Туман</button>
+    </div>
+    <div class="fog-slider">
+      Прозрачность тумана
+      <input type="range" id="fogOpacity" min="0" max="100" value="100">
+      <span id="fogVal">100%</span>
+    </div>
+    <div class="gradient-row">
+      Градиент:
+      <input type="color" id="gradColor1" value="#aaaaaa">
+      <input type="color" id="gradColor2" value="#444444">
+      <button id="applyGrad">Применить</button>
+    </div>
+
+    <h3>Музыка (файл)</h3>
+    <div class="file-row">
+      <input type="file" id="musicUpload" accept="audio/*">
+      <button id="clearMusic">Очистить</button>
+    </div>
+    <div class="small" id="musicName">Файл не выбран</div>
+
+    <h3>Метаданные уровня</h3>
+    <div class="tool">
+      <button id="metaBtn">Иконка / Название / Описание / Автор</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="board" id="board"></div>
+    <div id="previewFog"></div>
+    <div class="hint">ЛКМ — поставить выбранное. ПКМ — очистить клетку.</div>
+  </div>
+</div>
+
+<div class="bottom">
+  <button id="clearBtn">Очистить поле</button>
+  <button id="loadBtn">Загрузить уровень</button>
+  <button id="playBtn">Сохранить в игру</button>
+  <button id="downloadBtn2" class="download-btn">⬇ Скачать папку уровня</button>
+  <input type="file" id="loadFile" accept=".json,application/json" style="display:none">
+</div>
+
+<div class="modal" id="metaModal">
+  <div class="modal-box">
+    <h2>Данные уровня</h2>
+    <div class="modal-row">
+      <img id="metaIconPreview" src="loil.png" alt="icon" onerror="this.src='loil.png'">
+      <div style="flex:1">
+        <div style="font-size:12px;margin-bottom:4px">Иконка (файл)</div>
+        <input type="text" id="metaIcon" value="loil.png">
+      </div>
+    </div>
+    <div class="modal-row"><input type="text" id="metaTitle" placeholder="Название"></div>
+    <div class="modal-row"><textarea id="metaDesc" placeholder="Описание"></textarea></div>
+    <div class="modal-row"><input type="text" id="metaAuthor" placeholder="Автор"></div>
+    <div class="modal-btns">
+      <button class="no" id="metaCancel">✕</button>
+      <button class="ok" id="metaOk">✓</button>
+    </div>
+  </div>
+</div>
+
 <script>
-setTimeout(function () {
-    var loading = document.getElementById('loadingScreen');
-    var splash = document.getElementById('splashScreen');
-    var menu = document.getElementById('menuOverlay');
-    if (loading) loading.classList.add('hidden');
-    if (splash) splash.classList.add('hidden');
-    if (menu) { menu.classList.remove('hidden'); menu.style.display = ''; }
-    try { if (window.__game && window.__game.audioManager) window.__game.audioManager.playMenuMusic(); } catch (e) {}
-}, 2500);
+(function(){
+'use strict';
+
+const COLS = 9, ROWS = 5;
+const board = document.getElementById('board');
+const state = {
+  cells: Array.from({length: ROWS}, () => Array.from({length: COLS}, () => ({ tile:'grass1', zombie:null, obj:null }))),
+  modeDayNight:false, modeDayOnly:false, modeNightOnly:false,
+  timer:'00:00', zombieStart:'00:00', guaranteed:false,
+  music:'', musicFileName:'', fog:100, light:'day',
+  gradColor1:'#aaaaaa', gradColor2:'#444444',
+  icon:'loil.png', title:'', desc:'', author:'',
+  customGrassDataUrl:'',
+  zombieCounts: { normal:10, cone:5, micro:2, giga:1, kamikaze:1 }
+};
+let selectedZombie=null, selectedObject=null, selectedTile='grass1';
+
+const TILE_IMG = { grass1:'trava.webp', grass2:'trava2.webp' };
+
+function makeCell(r,c){
+  const d=document.createElement('div');
+  d.className='cell'; d.dataset.r=r; d.dataset.c=c;
+  d.addEventListener('click', e=>{ e.preventDefault(); applyTool(r,c); });
+  d.addEventListener('contextmenu', e=>{ e.preventDefault(); clearCell(r,c); });
+  return d;
+}
+function buildBoard(){
+  board.innerHTML='';
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++) board.appendChild(makeCell(r,c));
+  renderBoard();
+}
+function renderBoard(){
+  const cells=board.querySelectorAll('.cell'); let i=0;
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
+    const el=cells[i++], st=state.cells[r][c];
+    let bg = TILE_IMG[st.tile] || TILE_IMG.grass1;
+    if(st.tile==='grass1' && state.customGrassDataUrl) bg = state.customGrassDataUrl;
+    el.style.backgroundImage = `url('${bg}')`;
+    el.innerHTML='';
+    if(st.zombie){
+      const img=document.createElement('img'); img.src=zombieImg(st.zombie); img.alt=st.zombie; el.appendChild(img);
+      const lbl=document.createElement('div'); lbl.className='item-label'; lbl.textContent=st.zombie; el.appendChild(lbl);
+    }
+    if(st.obj){
+      const img=document.createElement('img'); img.src=objImg(st.obj); img.alt=st.obj; el.appendChild(img);
+      const lbl=document.createElement('div'); lbl.className='item-label'; lbl.textContent=st.obj; el.appendChild(lbl);
+    }
+  }
+  applyLight(); applyFog();
+}
+function zombieImg(z){
+  if(z==='normal') return 'kvasake walk.gif';
+  if(z==='cone') return 'konys idet.gif';
+  if(z==='micro') return '11285.gif';
+  if(z==='giga') return '11289.gif';
+  if(z==='kamikaze') return '11284.gif';
+  return 'kvasake walk.gif';
+}
+function objImg(o){
+  if(o==='mower') return 'frisk.webp';
+  if(o==='pot') return 'горшок.png';
+  return '';
+}
+function applyTool(r,c){
+  if(selectedZombie) state.cells[r][c].zombie=selectedZombie;
+  else if(selectedObject) state.cells[r][c].obj=selectedObject;
+  else state.cells[r][c].tile=selectedTile;
+  renderBoard();
+}
+function clearCell(r,c){
+  state.cells[r][c].zombie=null; state.cells[r][c].obj=null; state.cells[r][c].tile='grass1';
+  renderBoard();
+}
+function setActive(group, btn){
+  group.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+}
+
+document.getElementById('zombieTools').addEventListener('click', e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  selectedZombie=b.dataset.z; selectedObject=null;
+  setActive(document.getElementById('zombieTools'), b);
+  setActive(document.getElementById('objectTools'), null);
+});
+document.getElementById('objectTools').addEventListener('click', e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  selectedObject=b.dataset.o; selectedZombie=null;
+  setActive(document.getElementById('objectTools'), b);
+  setActive(document.getElementById('zombieTools'), null);
+});
+document.getElementById('tilePalette').addEventListener('click', e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  selectedTile=b.dataset.t; selectedZombie=null; selectedObject=null;
+  setActive(document.getElementById('tilePalette'), b);
+  setActive(document.getElementById('zombieTools'), null);
+  setActive(document.getElementById('objectTools'), null);
+});
+
+function applyLight(){
+  const fog=document.getElementById('previewFog');
+  if(state.light==='night'){ fog.style.background='#000'; fog.style.opacity=0.55; }
+  else if(state.light==='day'){ fog.style.background='#fff'; fog.style.opacity=0; }
+  else if(state.light==='fog'){ fog.style.background=`linear-gradient(180deg, ${state.gradColor1}, ${state.gradColor2})`; fog.style.opacity=state.fog/100; }
+}
+function applyFog(){
+  const fog=document.getElementById('previewFog');
+  if(state.light==='fog'){ fog.style.background=`linear-gradient(180deg, ${state.gradColor1}, ${state.gradColor2})`; fog.style.opacity=state.fog/100; }
+  else applyLight();
+}
+
+document.getElementById('sunBtn').onclick=()=>{ state.light='day'; renderBoard(); };
+document.getElementById('moonBtn').onclick=()=>{ state.light='night'; renderBoard(); };
+document.getElementById('fogBtn').onclick=()=>{ state.light='fog'; renderBoard(); };
+document.getElementById('fogOpacity').addEventListener('input', e=>{
+  state.fog=+e.target.value; document.getElementById('fogVal').textContent=state.fog+'%'; applyFog();
+});
+document.getElementById('applyGrad').onclick=()=>{
+  state.gradColor1=document.getElementById('gradColor1').value;
+  state.gradColor2=document.getElementById('gradColor2').value;
+  state.light='fog'; applyFog();
+};
+
+document.getElementById('modeDayNight').addEventListener('change', e=>{ state.modeDayNight=e.target.checked; });
+document.getElementById('modeDayOnly').addEventListener('change', e=>{ state.modeDayOnly=e.target.checked; });
+document.getElementById('modeNightOnly').addEventListener('change', e=>{ state.modeNightOnly=e.target.checked; });
+document.getElementById('timerVal').addEventListener('input', e=>{ state.timer=e.target.value; });
+document.getElementById('zombieStart').addEventListener('input', e=>{ state.zombieStart=e.target.value; });
+document.getElementById('guaranteed').addEventListener('change', e=>{ state.guaranteed=e.target.checked; });
+document.getElementById('musicFile').addEventListener('input', e=>{ state.music=e.target.value; });
+
+['normal','cone','micro','giga','kamikaze'].forEach(k=>{
+  const el=document.getElementById('cnt_'+k);
+  if(el) el.addEventListener('input', e=>{ state.zombieCounts[k]=+e.target.value || 0; });
+});
+
+const customGrassFile=document.getElementById('customGrassFile');
+document.getElementById('useCustomGrass').onclick=()=>{
+  const f=customGrassFile.files && customGrassFile.files[0];
+  if(!f){ alert('Выбери файл травы'); return; }
+  const r=new FileReader();
+  r.onload=()=>{ state.customGrassDataUrl=r.result; renderBoard(); };
+  r.readAsDataURL(f);
+};
+
+const musicUpload=document.getElementById('musicUpload');
+musicUpload.addEventListener('change', ()=>{
+  const f=musicUpload.files && musicUpload.files[0];
+  if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{
+    state.music=r.result;
+    state.musicFileName=f.name;
+    document.getElementById('musicFile').value=f.name;
+    document.getElementById('musicName').textContent='Файл: '+f.name;
+    try { const a=new Audio(r.result); a.play().catch(()=>{}); setTimeout(()=>a.pause(),1500); } catch(e){}
+  };
+  r.readAsDataURL(f);
+});
+document.getElementById('clearMusic').onclick=()=>{
+  state.music=''; state.musicFileName=''; musicUpload.value='';
+  document.getElementById('musicFile').value='';
+  document.getElementById('musicName').textContent='Файл не выбран';
+};
+
+document.getElementById('metaBtn').onclick=()=>{
+  document.getElementById('metaIcon').value=state.icon;
+  document.getElementById('metaTitle').value=state.title;
+  document.getElementById('metaDesc').value=state.desc;
+  document.getElementById('metaAuthor').value=state.author;
+  document.getElementById('metaIconPreview').src=state.icon;
+  document.getElementById('metaModal').classList.add('open');
+};
+document.getElementById('metaIcon').addEventListener('input', e=>{
+  document.getElementById('metaIconPreview').src=e.target.value || 'loil.png';
+});
+document.getElementById('metaCancel').onclick=()=>document.getElementById('metaModal').classList.remove('open');
+document.getElementById('metaOk').onclick=()=>{
+  state.icon=document.getElementById('metaIcon').value || 'loil.png';
+  state.title=document.getElementById('metaTitle').value || '';
+  state.desc=document.getElementById('metaDesc').value || '';
+  state.author=document.getElementById('metaAuthor').value || '';
+  document.getElementById('metaModal').classList.remove('open');
+};
+
+function exportLevel(){
+  return {
+    version: 1,
+    meta: { icon: state.icon, title: state.title, desc: state.desc, author: state.author },
+    settings: {
+      modeDayNight: state.modeDayNight, modeDayOnly: state.modeDayOnly, modeNightOnly: state.modeNightOnly,
+      timer: state.timer, zombieStart: state.zombieStart, guaranteed: state.guaranteed,
+      music: state.music, musicFileName: state.musicFileName,
+      fogOpacity: state.fog, light: state.light,
+      gradColor1: state.gradColor1, gradColor2: state.gradColor2,
+      customGrassDataUrl: state.customGrassDataUrl,
+      zombieCounts: state.zombieCounts
+    },
+    grid: state.cells.map(row=>row.map(c=>({ tile:c.tile, zombie:c.zombie, obj:c.obj })))
+  };
+}
+
+function importLevel(data){
+  if(!data || !data.grid) return;
+  if(data.meta){
+    state.icon=data.meta.icon || 'loil.png';
+    state.title=data.meta.title || '';
+    state.desc=data.meta.desc || '';
+    state.author=data.meta.author || '';
+  }
+  if(data.settings){
+    const s=data.settings;
+    state.modeDayNight=!!s.modeDayNight; state.modeDayOnly=!!s.modeDayOnly; state.modeNightOnly=!!s.modeNightOnly;
+    state.timer=s.timer || '00:00'; state.zombieStart=s.zombieStart || '00:00';
+    state.guaranteed=!!s.guaranteed;
+    state.music=s.music || ''; state.musicFileName=s.musicFileName || '';
+    state.fog=s.fogOpacity != null ? s.fogOpacity : 100;
+    state.light=s.light || 'day';
+    state.gradColor1=s.gradColor1 || '#aaaaaa';
+    state.gradColor2=s.gradColor2 || '#444444';
+    state.customGrassDataUrl=s.customGrassDataUrl || '';
+    state.zombieCounts=Object.assign({normal:10,cone:5,micro:2,giga:1,kamikaze:1}, s.zombieCounts || {});
+  }
+  document.getElementById('modeDayNight').checked=state.modeDayNight;
+  document.getElementById('modeDayOnly').checked=state.modeDayOnly;
+  document.getElementById('modeNightOnly').checked=state.modeNightOnly;
+  document.getElementById('timerVal').value=state.timer;
+  document.getElementById('zombieStart').value=state.zombieStart;
+  document.getElementById('guaranteed').checked=state.guaranteed;
+  document.getElementById('musicFile').value=state.musicFileName || '';
+  document.getElementById('musicName').textContent=state.musicFileName ? 'Файл: '+state.musicFileName : 'Файл не выбран';
+  document.getElementById('fogOpacity').value=state.fog;
+  document.getElementById('fogVal').textContent=state.fog+'%';
+  document.getElementById('gradColor1').value=state.gradColor1;
+  document.getElementById('gradColor2').value=state.gradColor2;
+  ['normal','cone','micro','giga','kamikaze'].forEach(k=>{
+    const el=document.getElementById('cnt_'+k);
+    if(el) el.value=state.zombieCounts[k] || 0;
+  });
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
+    const g=data.grid[r] && data.grid[r][c];
+    state.cells[r][c]={ tile:g&&g.tile?g.tile:'grass1', zombie:g&&g.zombie?g.zombie:null, obj:g&&g.obj?g.obj:null };
+  }
+  renderBoard();
+}
+
+/* ====== Экспорт в папку (ZIP) ====== */
+async function makeZip(files){
+  const enc = new TextEncoder();
+  const chunks = [];
+  const central = [];
+  let offset = 0;
+  const crcTable = (()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);t[n]=c>>>0;}return t;})();
+  function crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=crcTable[(c^u8[i])&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+  function u16(n){return [n&255,(n>>8)&255];}
+  function u32(n){return [n&255,(n>>8)&255,(n>>16)&255,(n>>24)&255];}
+  for(const f of files){
+    const nameU8 = enc.encode(f.name);
+    const data = f.data;
+    const crc = crc32(data);
+    const local = new Uint8Array([
+      0x50,0x4b,0x03,0x04,
+      20,0, 0,0, 0,0,0,0,0,0,
+      ...u32(crc),
+      ...u32(data.length),
+      ...u32(data.length),
+      ...u16(nameU8.length),
+      0,0,
+      ...nameU8
+    ]);
+    chunks.push(local, data);
+    const centralEntry = new Uint8Array([
+      0x50,0x4b,0x01,0x02,
+      20,0, 20,0, 0,0, 0,0,0,0,0,0,
+      ...u32(crc),
+      ...u32(data.length),
+      ...u32(data.length),
+      ...u16(nameU8.length),
+      0,0, 0,0, 0,0, 0,0,
+      ...u32(0),
+      ...u32(offset),
+      ...nameU8
+    ]);
+    central.push(centralEntry);
+    offset += local.length + data.length;
+  }
+  const centralStart = offset;
+  let centralSize = 0;
+  central.forEach(c=>{ chunks.push(c); centralSize += c.length; });
+  const end = new Uint8Array([
+    0x50,0x4b,0x05,0x06,
+    0,0, 0,0,
+    ...u16(files.length),
+    ...u16(files.length),
+    ...u32(centralSize),
+    ...u32(centralStart),
+    0,0
+  ]);
+  chunks.push(end);
+  return new Blob(chunks, { type:'application/zip' });
+}
+
+function dataUrlToU8(dataUrl){
+  const base64 = dataUrl.split(',')[1] || '';
+  const bin = atob(base64);
+  const u8 = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
+  return u8;
+}
+
+async function downloadFolder(){
+  const data = exportLevel();
+  const id = 'level_' + Date.now();
+  const files = [];
+  const jsonU8 = new TextEncoder().encode(JSON.stringify(data, null, 2));
+  files.push({ name: id + '/level.json', data: jsonU8 });
+
+  if(state.customGrassDataUrl){
+    files.push({ name: id + '/grass.png', data: dataUrlToU8(state.customGrassDataUrl) });
+  }
+  if(state.music && state.music.startsWith('data:')){
+    const ext = (state.musicFileName.split('.').pop() || 'mp3').toLowerCase();
+    files.push({ name: id + '/music.' + ext, data: dataUrlToU8(state.music) });
+  }
+  const iconUrl = document.getElementById('metaIconPreview').src;
+  if(iconUrl && iconUrl.startsWith('data:')){
+    files.push({ name: id + '/icon.png', data: dataUrlToU8(iconUrl) });
+  }
+
+  const zip = await makeZip(files);
+  const url = URL.createObjectURL(zip);
+  const a = document.createElement('a'); a.href = url; a.download = id + '.zip'; a.click();
+  URL.revokeObjectURL(url);
+
+  try { localStorage.setItem('custom_level', JSON.stringify(data)); } catch(e){}
+}
+
+document.getElementById('downloadBtn').onclick = downloadFolder;
+document.getElementById('downloadBtn2').onclick = downloadFolder;
+
+document.getElementById('clearBtn').onclick=()=>{
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++) state.cells[r][c]={tile:'grass1',zombie:null,obj:null};
+  renderBoard();
+};
+
+document.getElementById('loadBtn').onclick=()=>document.getElementById('loadFile').click();
+document.getElementById('loadFile').addEventListener('change', e=>{
+  const f=e.target.files && e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{ try{ importLevel(JSON.parse(r.result)); }catch(err){ alert('Ошибка файла: '+err.message); } };
+  r.readAsText(f); e.target.value='';
+});
+
+document.getElementById('playBtn').onclick=()=>{
+  try { localStorage.setItem('custom_level', JSON.stringify(exportLevel())); } catch(e){}
+  alert('Уровень сохранён в localStorage как custom_level.');
+};
+
+document.getElementById('backBtn').onclick=()=>history.back();
+document.getElementById('fwdBtn').onclick=()=>history.forward();
+
+buildBoard();
+})();
 </script>
 </body>
 </html>
